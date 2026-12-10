@@ -1,111 +1,129 @@
 # NioKamano AUTOMOTIVE
 
-Website jual beli mobil. Repository ini menyimpan source code lengkap frontend (HTML/CSS/JavaScript), backend PHP, aset gambar, dan file SQL untuk akun demo.
+Website jual beli mobil. Repository ini menyimpan source code lengkap frontend (HTML/CSS/JavaScript) dan aset gambar. **Seluruh fitur kini berjalan tanpa backend PHP dan tanpa database** — data disimpan di `localStorage` browser, sehingga website aktif penuh saat dibuka melalui **GitHub Pages**.
 
 ## Fitur yang tersedia pada source
 
-- Beranda, katalog mobil, pencarian/filter, dan detail kendaraan.
-- Pendaftaran dan login pengguna.
-- Pengajuan penjualan mobil oleh pengunjung.
-- Dashboard admin untuk meninjau pengajuan penjual.
-- Pengajuan pembelian mobil oleh pengguna yang login.
-- Riwayat pembelian pengguna.
-- Dashboard admin untuk memproses pengajuan pembelian.
-- Pencatatan transaksi dan laporan admin.
+- Beranda, katalog mobil, pencarian/filter, sort, dan detail kendaraan.
+- Pendaftaran dan login pengguna (akun demo tersedia).
+- Pengajuan pembelian mobil (Beli Mobil) oleh pengguna yang login.
+- Simulasi pemilihan metode pembayaran (tanpa payment gateway, tanpa data kartu).
+- Riwayat pembelian pengguna (per akun, tetap tersimpan setelah refresh/logout).
+- Dashboard admin: daftar & detail transaksi, identitas pembeli, ubah status transaksi.
+- Laporan penjualan yang dihitung dari transaksi.
+- Pengajuan penjualan mobil (Jual Mobil) dan pemrosesannya di dashboard admin.
 - FAQ dan halaman informasi.
 
-> Source code menyertakan fitur-fitur di atas. Fitur yang memerlukan database hanya akan berjalan setelah backend PHP dan database MySQL dipasang serta dikonfigurasi.
+## Cara kerja tanpa database
 
-## Penting: GitHub Pages tidak menjalankan PHP/MySQL
+Data tidak lagi diambil dari `api/*.php`. Semua data disimpan pada kunci `localStorage` berikut (dibuat otomatis oleh `store.js` pada kunjungan pertama):
 
-GitHub cocok untuk menyimpan source code, kolaborasi, version control, dan dokumentasi. GitHub Pages hanya melayani file statis; endpoint `api/*.php`, session login, dan database MySQL tidak berjalan di GitHub Pages.
+| Kunci localStorage | Isi |
+|---|---|
+| `niokamano_users` | Daftar akun (termasuk dua akun demo) |
+| `niokamano_session` | Sesi login yang sedang aktif |
+| `niokamano_cars` | Data mobil (seed dari `cars-data.js`) |
+| `niokamano_transactions` | Transaksi/pengajuan pembelian (Beli Mobil) |
+| `niokamano_submissions` | Pengajuan penjualan mobil (Jual Mobil) |
+| `niokamano_seed_version` | Penanda versi seed |
 
-Agar semua fitur tetap aktif, gunakan susunan berikut:
+Karakteristik penting:
 
-- **GitHub repository:** simpan source code dan riwayat perubahan.
-- **Hosting PHP + MySQL:** jalankan website lengkap, termasuk folder `api/` dan database.
+- **Persisten.** Transaksi tidak hilang saat halaman di-refresh, saat logout, atau saat menutup browser. Logout hanya menghapus `niokamano_session`.
+- **Terpisah per akun.** Setiap transaksi menyimpan email pembeli; halaman Riwayat Pembelian hanya menampilkan transaksi milik akun yang sedang login.
+- **Sinkron antar-tab.** Dalam satu browser, halaman yang terbuka di tab lain langsung memperbarui tampilannya saat ada perubahan data (event `storage`), misalnya riwayat terbuka di satu tab lalu pengajuan baru dibuat di tab lain. Karena sesi login juga tersimpan di localStorage (satu sesi per browser), demo dengan admin dan pembeli dilakukan bergantian di browser yang sama; status terbaru selalu tampil pada halaman Riwayat Pembelian begitu user login kembali.
+- **Reset demo.** Untuk mengembalikan data awal, jalankan `NK.resetDemoData()` pada console browser (atau hapus kunci `niokamano_*` di localStorage).
 
-Jika frontend dipindahkan ke GitHub Pages sementara API tetap di domain hosting lain, autentikasi berbasis PHP session dapat terhambat oleh kebijakan cookie lintas situs. Karena itu, untuk demo dengan semua fitur, rekomendasinya jalankan keseluruhan website pada satu domain hosting PHP (misalnya hosting NioKamano yang sudah digunakan), dan tautkan repository GitHub sebagai source code.
+File `api/*.php` dipertahankan di repository sebagai referensi mode hosting lama, tetapi **tidak lagi dipanggil oleh frontend mana pun**.
 
 ## Struktur proyek
 
 ```text
 NioKamano-GitHub/
-├── api/                    # Backend PHP
-│   ├── config.php          # Membaca konfigurasi lokal yang tidak di-commit
-│   ├── config.local.example.php
-│   └── *.php
+├── api/                    # Backend PHP lama (tidak dipakai frontend; hanya referensi)
 ├── Picture/                # Aset gambar mobil dan banner
+├── cars-data.js            # Seed data mobil demo (pengganti tabel `cars`)
+├── store.js                # Layer data localStorage: auth, transaksi, mobil, laporan
 ├── index.html
-├── mobil.html
-├── detail-mobil.html
-├── jual-mobil.html
-├── login.html
-├── daftar.html
-├── admin.html
-├── riwayat-pembelian.html
+├── mobil.html              # Katalog (Beli Mobil)
+├── detail-mobil.html       # Detail mobil + formulir pembelian + simulasi pembayaran
+├── jual-mobil.html         # Formulir pengajuan penjualan
+├── login.html / daftar.html
+├── admin.html              # Dashboard admin + laporan penjualan
+├── riwayat-pembelian.html  # Riwayat transaksi per akun user
 ├── faq.html
-├── cars.js
-├── script.js
-├── style.css
-└── database-demo-accounts.sql
+├── cars.js / script.js / style.css
+└── database-demo-accounts.sql  # Referensi akun demo (mode database lama)
 ```
 
-## Cara memasang pada hosting PHP + MySQL
+## Alur Beli Mobil
 
-1. Buat database MySQL di panel hosting.
-2. Import struktur dan data database proyek yang sesuai ke database tersebut. Pastikan tabel `users`, `cars`, `seller_submissions`, `purchase_orders`, `sales`, `marketing`, `presensi`, dan `reviews` tersedia sesuai endpoint yang digunakan.
-3. Upload isi folder repository ke `htdocs`, `public_html`, atau document root hosting.
-4. Di folder `api/`, salin `config.local.example.php` menjadi `config.local.php`.
-5. Edit `api/config.local.php` dan masukkan host, nama database, username, serta password database dari panel hosting. Jangan mengunggah `config.local.php` ke GitHub.
-6. Pastikan HTTPS aktif.
-7. Buka `api/test-koneksi.php` untuk menguji koneksi database.
-8. Uji katalog, pendaftaran, login, pengajuan penjualan, pembelian, riwayat, dan dashboard admin.
+1. User login (akun demo atau akun hasil pendaftaran).
+2. User membuka katalog (`mobil.html`) dan memilih mobil.
+3. Halaman detail mobil menampilkan spesifikasi, harga, dan status.
+4. User menekan tombol **Beli Mobil** (wajib login; admin tidak dapat mengajukan pembelian).
+5. Formulir pembelian terbuka: nomor WhatsApp, metode pembayaran simulasi, dan catatan opsional.
+6. Sistem memvalidasi input: nomor telepon 9–15 digit, catatan maksimal 1000 karakter, metode pembayaran wajib dipilih, mobil harus tersedia, dan satu akun tidak boleh memiliki dua pengajuan "menunggu" untuk mobil yang sama.
+7. Setelah **Kirim Pengajuan Pembelian**, transaksi disimpan ke `localStorage` dan muncul notifikasi berhasil berisi nomor transaksi.
+8. Transaksi dapat dipantau di halaman **Riwayat Pembelian**.
 
-**Catatan:** ZIP source ini tidak menyertakan dump struktur database. Gunakan database proyek yang sudah dibuat sebelumnya atau ekspor database milikmu melalui phpMyAdmin. Jangan menjalankan file SQL akun demo sebelum tabel `users` tersedia.
+### Data transaksi
+
+Setiap transaksi menyimpan: ID unik (`TRX-YYYYMMDD-XXXX`, diperiksa terhadap duplikat), tanggal & waktu, nama pembeli, email pembeli, nomor telepon, ID mobil, merek, model, harga mobil (diambil dari data mobil, bukan input user), catatan pembelian, metode pembayaran (simulasi), dan status.
+
+Status transaksi:
+
+| Status internal | Label |
+|---|---|
+| `menunggu` | Menunggu Konfirmasi |
+| `dikonfirmasi` | Dikonfirmasi |
+| `ditolak` | Ditolak |
+| `selesai` | Selesai |
+
+### Simulasi pembayaran
+
+Pilihan metode (Transfer Bank, Virtual Account, QRIS, Tunai di Tempat/COD) hanya **simulasi**: tidak ada payment gateway, tidak ada data kartu kredit, dan tidak memproses uang sungguhan. Pilihan disimpan bersama transaksi di localStorage dan ditampilkan pada detail transaksi.
+
+## Dashboard Admin
+
+Hanya akun dengan role `admin` yang dapat membuka `admin.html`. Admin dapat:
+
+- Melihat daftar transaksi pembelian seluruh user (tanggal, pembeli + email, kontak, mobil, harga, catatan, status).
+- Melihat detail transaksi melalui modal (identitas pembeli lengkap, informasi mobil, harga, catatan, metode pembayaran).
+- Mengubah status transaksi (keempat status) dan menyimpannya ke localStorage. Konfirmasi mengubah status mobil menjadi *terjual*; pengajuan "menunggu" lain untuk unit yang sama otomatis ditolak.
+- Memproses pengajuan penjualan mobil; pengajuan yang diterima otomatis ditambahkan ke katalog.
+
+## Laporan Penjualan (aturan yang jelas)
+
+- Sumber data: transaksi pembelian di localStorage.
+- **Penjualan** = transaksi berstatus **Dikonfirmasi** atau **Selesai**.
+- Transaksi **Menunggu Konfirmasi** dan **Ditolak** tidak dihitung sebagai penjualan.
+- Tanggal penjualan = tanggal status berubah menjadi Dikonfirmasi/Selesai (`confirmed_at`).
+- Laporan tersedia: Mobil Terlaris (3 bulan terakhir) dan Merek Terlaris (1 tahun terakhir), masing-masing dengan jumlah unit dan omzet.
+- Laporan Marketing dan Reward memerlukan tabel `marketing`, `presensi`, dan `reviews` dari database; pada mode tanpa database keduanya ditandai tidak tersedia (tidak diisi data palsu).
 
 ## Akun demo
 
-File `database-demo-accounts.sql` menambahkan akun demo berikut ke tabel `users`:
+Akun demo dibuat otomatis oleh `store.js` (pembuatannya sebelumnya melalui `database-demo-accounts.sql` untuk mode database):
 
 | Peran | Email | Password |
 |---|---|---|
 | Pembeli | `demo@niokamano.test` | `NioDemo2026!` |
 | Admin | `admin-demo@niokamano.test` | `AdminDemo2026!` |
 
-Cara memasang:
+Password disimpan sebagai hash SHA-256 di localStorage. Pendaftaran akun baru selalu menghasilkan role `user`; akun admin tidak dapat dibuat dari halaman pendaftaran.
 
-1. Buka phpMyAdmin dan pilih database DEMO.
-2. Pastikan tabel `users` memiliki kolom `nama`, `email`, `password_hash`, dan `role` serta email memiliki indeks unik.
-3. Buka tab SQL, lalu jalankan isi `database-demo-accounts.sql`.
-4. Coba login melalui halaman `login.html`.
+> **Keamanan:** ini adalah akun demo untuk presentasi/pengujian. Jangan gunakan password demo untuk akun produksi.
 
-**Keamanan:** akun admin demo memberi hak mengelola pengajuan dan transaksi. Gunakan hanya pada database demonstrasi yang terpisah dari data pelanggan sebenarnya. Jangan gunakan password demo untuk akun produksi; hapus akun demo setelah presentasi atau ganti passwordnya.
+## Data mobil demo
 
-## Mengunggah ke GitHub secara manual
+Karena ZIP sumber tidak menyertakan dump tabel `cars`, delapan mobil pada `cars-data.js` adalah **data demo** (merek/model mengikuti file foto di `Picture/`; harga, tahun, kilometer, dan deskripsi adalah contoh yang masuk akal). Ubah langsung di `cars-data.js` untuk memakai data lain, atau edit objeknya lalu reset localStorage.
 
-1. Buat repository baru di GitHub, misalnya `NioKamano`.
-2. Pilih repository Public jika source ingin dilihat dosen/penguji.
-3. Ekstrak ZIP ini.
-4. Buka repository GitHub, pilih **Add file → Upload files**.
-5. Upload seluruh isi folder `NioKamano-GitHub` (bukan folder pembungkusnya jika ingin file tampil langsung di root repository).
-6. Isi pesan commit, misalnya `Upload source code NioKamano`.
-7. Klik **Commit changes**.
+## Menjalankan di GitHub Pages
 
-Jangan upload `api/config.local.php`, password database, file backup database produksi, atau data pribadi pengguna.
+1. Push seluruh isi folder ini ke repository GitHub (folder root, tanpa folder pembungkus).
+2. Aktifkan **Settings → Pages → Deploy from branch** (branch `main`, folder root).
+3. Buka URL GitHub Pages. Tidak perlu konfigurasi server apa pun; file `.nojekyll` sudah ada.
+4. Uji alur: login demo → katalog → detail → Beli Mobil → riwayat → logout → login admin → dashboard → ubah status → cek riwayat kembali sebagai user.
 
-## Pemeriksaan sebelum demo
-
-- [ ] Website dibuka melalui HTTPS.
-- [ ] Koneksi database berhasil.
-- [ ] Katalog dan detail mobil tampil.
-- [ ] Akun pembeli demo dapat login.
-- [ ] Pembeli dapat mengirim pengajuan pembelian.
-- [ ] Riwayat pembelian menampilkan pengajuan.
-- [ ] Admin demo dapat login dan memproses pengajuan.
-- [ ] Status mobil dan laporan berubah sesuai transaksi.
-- [ ] Akun demo tidak berisi data pelanggan asli.
-
-## Batas pengujian
-
-Paket ini disusun dari source ZIP terbaru yang diberikan. Pemeriksaan statis dapat dilakukan pada file PHP/JavaScript, tetapi keberhasilan login dan transaksi tetap bergantung pada struktur database, konfigurasi hosting, serta data mobil yang tersedia di server.
+Menjalankan secara lokal juga bisa tanpa server: buka `index.html` langsung, atau gunakan `python3 -m http.server` lalu akses `http://localhost:8000`.

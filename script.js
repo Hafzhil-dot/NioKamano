@@ -93,11 +93,8 @@ if (heroSearch) {
 
 
 /* =========================================
-   MENAMPILKAN MOBIL DARI DATABASE MYSQL
-========================================= */
-
-// API berada di folder "api" dalam proyek ini.
-const CARS_API_URL = "api/get-cars.php";
+   MENAMPILKAN MOBIL DARI DATA LOKAL (localStorage)
+   ========================================= */
 
 function formatHargaMobil(value) {
     const harga = Number(value);
@@ -214,25 +211,15 @@ async function muatMobilPilihan() {
     if (!daftarMobil) return;
 
     try {
-        const response = await fetch(CARS_API_URL, {
-            method: "GET",
-            headers: { "Accept": "application/json" },
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
+        if (!window.NK) {
+            throw new Error("Layer data belum termuat.");
         }
 
-        const hasil = await response.json();
+        // Data dibaca dari localStorage (seed cars-data.js).
+        const semuaMobil = NK.getCars();
 
-        if (!hasil.success || !Array.isArray(hasil.data)) {
-            throw new Error(hasil.message || "Format respons API tidak sesuai.");
-        }
-
-        // Tampilkan mobil berstatus tersedia. Jika status tidak dikirim API,
-        // data tetap ditampilkan.
-        const mobilTersedia = hasil.data.filter(function (mobil) {
+        // Tampilkan mobil berstatus tersedia.
+        const mobilTersedia = semuaMobil.filter(function (mobil) {
             return !mobil.status ||
                 String(mobil.status).toLowerCase() === "tersedia";
         });
@@ -248,9 +235,9 @@ async function muatMobilPilihan() {
             daftarMobil.appendChild(buatCardMobil(mobil));
         });
     } catch (error) {
-        console.error("Gagal memuat data mobil dari API:", error);
+        console.error("Gagal memuat data mobil:", error);
         daftarMobil.textContent =
-            "Data mobil belum dapat dimuat. Pastikan Apache/MySQL aktif dan API dapat diakses.";
+            "Data mobil belum dapat dimuat. Muat ulang halaman dan coba lagi.";
     }
 }
 
@@ -258,33 +245,10 @@ document.addEventListener("DOMContentLoaded", muatMobilPilihan);
 
 /* =========================================
    STATUS LOGIN DI NAVBAR
-========================================= */
-document.addEventListener("DOMContentLoaded", async function () {
-    const authLink = document.getElementById("authLink");
-    if (!authLink) return;
-
-    try {
-        const response = await fetch("api/me.php", { cache: "no-store" });
-        const hasil = await response.json();
-        if (!hasil.loggedIn) return;
-
-        authLink.textContent = "Keluar (" + hasil.user.nama.split(" ")[0] + ")";
-        if (hasil.user.role === "admin") {
-            const menu = document.querySelector(".nav-menu");
-            if (menu && !menu.querySelector('a[href="admin.html"]')) {
-                const tautan = document.createElement("a");
-                tautan.href = "admin.html";
-                tautan.textContent = "Dashboard";
-                menu.appendChild(tautan);
-            }
-        }
-        authLink.href = "#";
-        authLink.addEventListener("click", async function (event) {
-            event.preventDefault();
-            await fetch("api/logout.php", { method: "POST" });
-            window.location.href = "index.html";
-        });
-    } catch (error) {
-        console.error(error);
+   ========================================= */
+document.addEventListener("DOMContentLoaded", function () {
+    // Sesi dibaca dari localStorage (store.js), bukan api/me.php.
+    if (window.NK) {
+        NK.applyNavbarAuth();
     }
 });

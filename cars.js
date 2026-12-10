@@ -1,4 +1,11 @@
-const CATALOG_API_URL = "api/get-cars.php";
+// Data mobil dibaca dari localStorage (store.js) — tidak lagi memanggil
+// api/get-cars.php agar katalog tetap tampil di GitHub Pages.
+async function fetchCars() {
+    if (!window.NK) {
+        throw new Error("Layer data (store.js) belum termuat. Muat ulang halaman.");
+    }
+    return NK.getCars().map(normalizeCar);
+}
 
 const CAR_COLUMNS = {
     id:           ["id"],
@@ -100,20 +107,6 @@ function normalizeCar(row) {
 // Hanya mobil berstatus "tersedia" yang ditampilkan
 function isAvailable(car) {
     return car.status === "tersedia";
-}
-
-async function fetchCars() {
-    const response = await fetch(CATALOG_API_URL, {
-        headers: { "Accept": "application/json" },
-        cache: "no-store"
-    });
-    if (!response.ok) throw new Error("Server mengembalikan status " + response.status);
-
-    const json = await response.json();
-    if (!json.success || !Array.isArray(json.data)) {
-        throw new Error(json.message || "Format respons API tidak sesuai.");
-    }
-    return json.data.map(normalizeCar);
 }
 
 function carCardCatalog(car) {

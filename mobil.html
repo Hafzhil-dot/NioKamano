@@ -943,6 +943,8 @@
          JAVASCRIPT
     ========================================== -->
 
+    <script src="cars-data.js"></script>
+    <script src="store.js"></script>
     <script src="cars.js"></script>
     <script>
 
@@ -1498,7 +1500,7 @@
             } catch (error) {
                 console.error(error);
                 grid.innerHTML = statusMessage(
-                    "Data mobil gagal dimuat. Pastikan Apache dan MySQL aktif dan halaman dibuka lewat http://localhost/.",
+                    "Data mobil gagal dimuat. Muat ulang halaman dan coba lagi.",
                     true
                 );
             }

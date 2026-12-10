@@ -62,6 +62,22 @@
             margin-top: 10px;
         }
 
+        .order-layout {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .order-thumb {
+            width: 140px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f1f5f9;
+            flex-shrink: 0;
+        }
+
         .empty-message {
             text-align: center;
             padding: 40px;
@@ -106,17 +122,84 @@
             margin: 0;
             font-size: 14px;
         }
+
+        .btn-detail-transaksi {
+            margin-top: 12px;
+            padding: 9px 16px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-detail-transaksi:hover {
+            background: #e2e8f0;
+        }
+
+        .order-detail {
+            display: none;
+            margin-top: 14px;
+            padding: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .order-detail.open {
+            display: block;
+        }
+
+        .order-detail dl {
+            margin: 0;
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            row-gap: 7px;
+            column-gap: 14px;
+            font-size: 13px;
+        }
+
+        .order-detail dt {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .order-detail dd {
+            margin: 0;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        @media (max-width: 560px) {
+            .order-layout {
+                flex-direction: column;
+            }
+
+            .order-thumb {
+                width: 100%;
+                height: 160px;
+            }
+
+            .order-detail dl {
+                grid-template-columns: 1fr;
+            }
+
+            .order-detail dt {
+                margin-top: 6px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
     <main class="history-container">
-        <a href="index.html" class="btn-kembali"></a>
+        <a href="index.html" class="btn-kembali">Kembali ke Beranda</a>
         
         <h1>Riwayat Pembelian</h1>
         <p>Pantau perkembangan pengajuan pembelian mobil kamu.</p>
-
 
         <div id="notificationList"></div>
 
@@ -125,6 +208,8 @@
         </div>
     </main>
 
+    <script src="cars-data.js"></script>
+    <script src="store.js"></script>
     <script>
         function escapeHTML(value) {
             return String(value ?? "").replace(/[&<>"']/g, function(c) {
@@ -147,14 +232,16 @@
         }
 
         function labelStatus(status) {
-            const labels = {
-                menunggu: "Menunggu Konfirmasi",
-                dikonfirmasi: "Pengajuan Diterima",
-                ditolak: "Pengajuan Ditolak",
-                selesai: "Transaksi Selesai"
-            };
+            // Label status sesuai ketentuan (Menunggu Konfirmasi / Dikonfirmasi / Ditolak / Selesai).
+            return (window.NK && NK.STATUS_LABELS[status]) || status;
+        }
 
-            return labels[status] || status;
+        function gambarMobil(order) {
+            // Prioritas: gambar yang tercatat pada transaksi; jika tidak ada,
+            // cari pada data mobil yang tersimpan.
+            if (order.car_image) return order.car_image;
+            const car = window.NK ? NK.findCar(String(order.car_id)) : null;
+            return (car && car.image) || "Picture/sampulBackground.png";
         }
 
         function tampilkanNotifikasi(orders) {
@@ -184,9 +271,9 @@
                     </h3>
 
                     <p>
-                        Pengajuan #${escapeHTML(order.id)}
-                        - ${escapeHTML(order.brand)}
-                        ${escapeHTML(order.model)}
+                        Pengajuan ${escapeHTML(order.id)}
+                        - ${escapeHTML(order.car_brand)}
+                        ${escapeHTML(order.car_model)}
                     </p>
 
                     <p>
@@ -202,56 +289,100 @@
     `;
 }
 
-        async function muatRiwayat() {
+        function toggleDetail(trxId) {
+            const box = document.getElementById("detail-" + trxId);
+            if (!box) return;
+            const terbuka = box.classList.toggle("open");
+            const tombol = document.getElementById("tombol-detail-" + trxId);
+            if (tombol) {
+                tombol.textContent = terbuka ? "Sembunyikan Detail" : "Detail Transaksi";
+                tombol.setAttribute("aria-expanded", String(terbuka));
+            }
+        }
+
+        function detailTransaksiHTML(order) {
+            return `
+                <dl>
+                    <dt>Nomor transaksi</dt><dd>${escapeHTML(order.id)}</dd>
+                    <dt>Tanggal &amp; waktu</dt><dd>${escapeHTML(NK.formatTanggal(order.created_at))}</dd>
+                    <dt>Nama pembeli</dt><dd>${escapeHTML(order.buyer_name)}</dd>
+                    <dt>Email pembeli</dt><dd>${escapeHTML(order.buyer_email)}</dd>
+                    <dt>Nomor telepon</dt><dd>${escapeHTML(order.buyer_phone)}</dd>
+                    <dt>ID mobil</dt><dd>${escapeHTML(order.car_id)}</dd>
+                    <dt>Merek mobil</dt><dd>${escapeHTML(order.car_brand)}</dd>
+                    <dt>Model mobil</dt><dd>${escapeHTML(order.car_model)}</dd>
+                    <dt>Harga mobil</dt><dd>${formatRupiah(order.car_price)}</dd>
+                    <dt>Catatan pembelian</dt><dd>${escapeHTML(order.buyer_note || "-")}</dd>
+                    <dt>Metode pembayaran</dt><dd>${escapeHTML(order.payment_method || "-")} (simulasi)</dd>
+                    <dt>Status transaksi</dt><dd>${escapeHTML(labelStatus(order.status))}</dd>
+                    <dt>Terakhir diperbarui</dt><dd>${escapeHTML(NK.formatTanggal(order.updated_at))}</dd>
+                </dl>
+                <p style="margin:12px 0 0;font-size:12px;color:#92400e;">
+                    Pembayaran pada website ini hanya simulasi dan tidak memproses uang sungguhan.
+                </p>
+            `;
+        }
+
+        function muatRiwayat() {
             const container = document.getElementById("orderList");
 
-            try {
-                const response = await fetch(
-                    "api/user-orders.php",
-                    { cache: "no-store" }
-                );
+            // Riwayat dibaca dari localStorage (store.js) — tidak lagi memanggil
+            // api/user-orders.php agar tetap berfungsi di GitHub Pages.
+            if (!window.NK) {
+                container.innerHTML = '<p style="color:red;">Layer data belum termuat. Muat ulang halaman.</p>';
+                return;
+            }
 
-                if (response.status === 401) {
-                    window.location.href = "login.html";
-                    return;
-                }
+            const sesi = NK.getSession();
+            if (!sesi) {
+                // Pengguna wajib login untuk melihat riwayatnya.
+                window.location.href = "login.html";
+                return;
+            }
 
-                const result = await response.json();
+            // Hanya transaksi milik akun yang sedang login (F).
+            const orders = NK.getTransactionsByEmail(sesi.email);
+            tampilkanNotifikasi(orders);
 
-                if (!response.ok || !result.success) {
-                    throw new Error(result.message || "Gagal memuat riwayat.");
-                }
-                tampilkanNotifikasi(result.data);
+            if (!orders.length) {
+                container.innerHTML =
+                    '<div class="empty-message">' +
+                    'Kamu belum memiliki pengajuan pembelian.<br>' +
+                    '<a href="mobil.html" style="color:#E63946;font-weight:600;">Lihat katalog mobil</a>' +
+                    '</div>';
+                return;
+            }
 
-                if (!result.data.length) {
-                    container.innerHTML =
-                        '<div class="empty-message">' +
-                        'Kamu belum memiliki pengajuan pembelian.' +
-                        '</div>';
-                    return;
-                }
-
-                container.innerHTML = result.data.map(order => {
-                    return `
+            container.innerHTML = orders.map(order => {
+                return `
                         <article class="order-card">
                             <div class="order-header">
-                                <strong>Pengajuan #${escapeHTML(order.id)}</strong>
+                                <strong>Transaksi ${escapeHTML(order.id)}</strong>
                                 <span class="order-status status-${escapeHTML(order.status)}">
                                     ${escapeHTML(labelStatus(order.status))}
                                 </span>
                             </div>
 
-                            <h3>
-                                ${escapeHTML(order.brand)}
-                                ${escapeHTML(order.model)}
-                            </h3>
+                            <div class="order-layout">
+                                <img class="order-thumb" src="${escapeHTML(gambarMobil(order))}"
+                                     alt="Foto ${escapeHTML(order.car_brand)} ${escapeHTML(order.car_model)}"
+                                     loading="lazy"
+                                     onerror="this.onerror=null;this.src='Picture/sampulBackground.png';">
 
-                            <div class="order-info">
-                                Tanggal pengajuan:
-                                ${escapeHTML(order.created_at)}<br>
+                                <div style="flex:1;min-width:0;">
+                                    <h3 style="margin:0 0 6px;">
+                                        ${escapeHTML(order.car_brand)}
+                                        ${escapeHTML(order.car_model)}
+                                    </h3>
 
-                                Nomor WhatsApp:
-                                ${escapeHTML(order.buyer_phone)}
+                                    <div class="order-info">
+                                        Tanggal transaksi:
+                                        ${escapeHTML(NK.formatTanggal(order.created_at))}<br>
+
+                                        Nomor WhatsApp:
+                                        ${escapeHTML(order.buyer_phone)}
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="order-price">
@@ -269,19 +400,28 @@
                                     : "Transaksi pembelian telah selesai."
                                 }
                             </p>
+
+                            <button type="button" id="tombol-detail-${escapeHTML(order.id)}"
+                                    class="btn-detail-transaksi" aria-expanded="false"
+                                    onclick="toggleDetail('${escapeHTML(order.id)}')">
+                                Detail Transaksi
+                            </button>
+                            <div id="detail-${escapeHTML(order.id)}" class="order-detail">
+                                ${detailTransaksiHTML(order)}
+                            </div>
                         </article>
                     `;
-                }).join("");
-
-            } catch (error) {
-                container.innerHTML =
-                    '<p style="color:red;">' +
-                    escapeHTML(error.message) +
-                    '</p>';
-            }
+            }).join("");
         }
 
         muatRiwayat();
+
+        // Perubahan status oleh admin langsung terlihat tanpa backend:
+        // - di tab yang sama lewat listener NK.subscribe,
+        // - di tab lain lewat event "storage".
+        if (window.NK) {
+            NK.subscribe(function () { muatRiwayat(); });
+        }
     </script>
 
 </body>
