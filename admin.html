@@ -186,17 +186,72 @@ function tabel(kolom, baris, kelasBaris) {
     return "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
 }
 
+// Data simulasi hanya ditampilkan pada GitHub Pages karena GitHub Pages
+// tidak dapat menjalankan PHP/MySQL. Data ini bukan transaksi sungguhan.
+const DATA_DEMO_LAPORAN = {
+    terbanyak: [
+        { brand: "Toyota", model: "Avanza", unit: 8, omzet: 1440000000 },
+        { brand: "Honda", model: "Brio", unit: 6, omzet: 900000000 },
+        { brand: "Mitsubishi", model: "Xpander", unit: 5, omzet: 1125000000 },
+        { brand: "Daihatsu", model: "Sigra", unit: 4, omzet: 560000000 }
+    ],
+    merek: [
+        { brand: "Toyota", unit: 18, omzet: 3240000000 },
+        { brand: "Honda", unit: 14, omzet: 2100000000 },
+        { brand: "Mitsubishi", unit: 11, omzet: 2475000000 },
+        { brand: "Daihatsu", unit: 9, omzet: 1260000000 },
+        { brand: "Suzuki", unit: 7, omzet: 980000000 }
+    ],
+    marketing: [
+        { id: 1, nama: "Andi Pratama", unit: 16, omzet: 2880000000 },
+        { id: 2, nama: "Siti Amelia", unit: 14, omzet: 2520000000 },
+        { id: 3, nama: "Budi Santoso", unit: 11, omzet: 1980000000 },
+        { id: 4, nama: "Rina Oktavia", unit: 9, omzet: 1620000000 }
+    ],
+    reward: [
+        { id: 1, nama: "Andi Pratama", unit: 16, hadir: 22, total_hari: 23, rating: 4.8, persen_hadir: 95.7, skor_jual: 50, skor_hadir: 28.7, skor_review: 19.2, skor_total: 97.9, peringkat: 1 },
+        { id: 2, nama: "Siti Amelia", unit: 14, hadir: 23, total_hari: 24, rating: 4.7, persen_hadir: 95.8, skor_jual: 43.8, skor_hadir: 28.8, skor_review: 18.8, skor_total: 91.4, peringkat: 2 },
+        { id: 3, nama: "Budi Santoso", unit: 11, hadir: 21, total_hari: 24, rating: 4.6, persen_hadir: 87.5, skor_jual: 34.4, skor_hadir: 26.3, skor_review: 18.4, skor_total: 79.1, peringkat: 3 },
+        { id: 4, nama: "Rina Oktavia", unit: 9, hadir: 20, total_hari: 24, rating: 4.5, persen_hadir: 83.3, skor_jual: 28.1, skor_hadir: 25, skor_review: 18, skor_total: 71.1, peringkat: 4 }
+    ]
+};
+
+function isGitHubPages() {
+    return window.location.hostname.endsWith("github.io");
+}
+
 async function muatLaporan(jenis, targetId, kolom, kelasBaris) {
     const target = document.getElementById(targetId);
     try {
+        // Di GitHub Pages, tampilkan data demonstrasi. Di hosting PHP,
+        // laporan tetap mengambil data asli dari database melalui API.
+        if (isGitHubPages()) {
+            target.innerHTML = tabel(kolom, DATA_DEMO_LAPORAN[jenis] || [], kelasBaris);
+            return;
+        }
+
         const response = await fetch("api/admin-reports.php?jenis=" + jenis, { cache: "no-store" });
+        const contentType = response.headers.get("content-type") || "";
+        if (!response.ok) throw new Error("API laporan tidak dapat diakses (HTTP " + response.status + ").");
+        if (!contentType.includes("application/json")) {
+            throw new Error("Server tidak mengirim JSON. Periksa alamat API dan konfigurasi hosting.");
+        }
         const hasil = await response.json();
-        if (!hasil.success) throw new Error(hasil.message);
+        if (!hasil.success) throw new Error(hasil.message || "Gagal mengambil laporan.");
         target.innerHTML = tabel(kolom, hasil.data, kelasBaris);
     } catch (error) {
         console.error(error);
         target.textContent = "Gagal memuat laporan: " + error.message;
     }
+}
+
+// Beri penanda agar data simulasi tidak disalahartikan sebagai transaksi nyata.
+if (isGitHubPages()) {
+    const penandaDemo = document.createElement("p");
+    penandaDemo.textContent = "MODE DEMO — seluruh angka dan nama pada laporan ini adalah data simulasi, bukan transaksi nyata.";
+    penandaDemo.setAttribute("role", "note");
+    penandaDemo.style.cssText = "margin:12px 0;padding:10px 14px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;border-radius:6px;font-weight:600;";
+    document.getElementById("rewardInfo").insertAdjacentElement("afterend", penandaDemo);
 }
 
 function muatSemuaLaporan() {
