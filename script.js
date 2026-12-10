@@ -214,17 +214,6 @@ async function muatMobilPilihan() {
     if (!daftarMobil) return;
 
     try {
-        if (window.location.hostname.endsWith("github.io")) {
-            const demoCars = [
-                { id: 1, slug: "toyota-avanza", brand: "Toyota", model: "Avanza 1.5 G", year: 2021, mileage: 32000, transmission: "Automatic", price: 185000000, image: "Picture/ToyotaAvanza1.5G.jpg", status: "Tersedia" },
-                { id: 2, slug: "honda-brio", brand: "Honda", model: "Brio Satya E", year: 2022, mileage: 18000, transmission: "Manual", price: 145000000, image: "Picture/HondaBrioSatyaE.jpg", status: "Tersedia" },
-                { id: 3, slug: "mitsubishi-xpander", brand: "Mitsubishi", model: "Xpander", year: 2021, mileage: 27000, transmission: "Automatic", price: 225000000, image: "Picture/MitsubishiXpander.jpg", status: "Tersedia" },
-                { id: 4, slug: "suzuki-xl7", brand: "Suzuki", model: "XL7 Alpha", year: 2022, mileage: 22000, transmission: "Automatic", price: 210000000, image: "Picture/SuzukiXL7Alpha.jpg", status: "Tersedia" }
-            ];
-            daftarMobil.replaceChildren();
-            demoCars.forEach(function(mobil) { daftarMobil.appendChild(buatCardMobil(mobil)); });
-            return;
-        }
         const response = await fetch(CARS_API_URL, {
             method: "GET",
             headers: { "Accept": "application/json" },
@@ -273,28 +262,6 @@ document.addEventListener("DOMContentLoaded", muatMobilPilihan);
 document.addEventListener("DOMContentLoaded", async function () {
     const authLink = document.getElementById("authLink");
     if (!authLink) return;
-
-    if (window.location.hostname.endsWith("github.io")) {
-        const raw = localStorage.getItem("niokamano_github_demo_user");
-        if (!raw) return;
-        let demoUser;
-        try { demoUser = JSON.parse(raw); } catch (_) { localStorage.removeItem("niokamano_github_demo_user"); return; }
-        authLink.textContent = "Keluar (" + (demoUser.nama || "Demo").split(" ")[0] + ")";
-        if (demoUser.role === "admin") {
-            const menu = document.querySelector(".nav-menu");
-            if (menu && !menu.querySelector('a[href="admin.html"]')) {
-                const link = document.createElement("a");
-                link.href = "admin.html"; link.textContent = "Dashboard"; menu.appendChild(link);
-            }
-        }
-        authLink.href = "#";
-        authLink.addEventListener("click", function(event) {
-            event.preventDefault();
-            localStorage.removeItem("niokamano_github_demo_user");
-            window.location.href = "index.html";
-        });
-        return;
-    }
 
     try {
         const response = await fetch("api/me.php", { cache: "no-store" });

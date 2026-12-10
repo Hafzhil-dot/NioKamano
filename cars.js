@@ -61,27 +61,11 @@ function canonical(value, allowed) {
     return hit || String(value).trim();
 }
 
-// Foto mobil disimpan sebagai aset statis frontend di folder Picture/.
-// Dengan demikian, gambar tidak perlu diunggah atau diambil dari backend/database.
-// Pemetaan berdasarkan nama/model agar tetap muncul walaupun kolom image di DB kosong.
-const FRONTEND_CAR_IMAGES = [
-    { keys: ["avanza"], file: "ToyotaAvanza1.5G.jpg" },
-    { keys: ["fortuner"], file: "ToyotaFortuner2.4.jpg" },
-    { keys: ["brio"], file: "HondaBrioSatyaE.jpg" },
-    { keys: ["civic"], file: "HondaCivicTurbo.jpg" },
-    { keys: ["hr-v", "hrv"], file: "HondaHR-vSE.jpg" },
-    { keys: ["xpander"], file: "MitsubishiXpander.jpg" },
-    { keys: ["xl7"], file: "SuzukiXL7Alpha.jpg" },
-    { keys: ["terios"], file: "DaihatsuTeriosR.jpg" }
-];
-
-function normalizeImage(path, carName = "") {
-    const name = String(carName || "").toLowerCase();
-    const matched = FRONTEND_CAR_IMAGES.find(item => item.keys.some(key => name.includes(key)));
-    if (matched) return "Picture/" + matched.file;
-
-    // Bila model tidak dikenal, gunakan gambar sampul lokal sebagai fallback.
-    return "Picture/sampulBackground.png";
+function normalizeImage(path) {
+    const p = String(path || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+    if (!p) return "Picture/sampulBackground.png";
+    if (/^https?:\/\//i.test(p) || p.includes("/")) return p;
+    return "Picture/" + p;
 }
 
 function normalizeCar(row) {
@@ -106,7 +90,7 @@ function normalizeCar(row) {
         priceText: formatPrice(juta),
         year: pick(row, CAR_COLUMNS.year, "-"),
         kmText: formatKm(pick(row, CAR_COLUMNS.km, "")),
-        image: normalizeImage(pick(row, CAR_COLUMNS.image), name),
+        image: normalizeImage(pick(row, CAR_COLUMNS.image)),
         location: pick(row, CAR_COLUMNS.location, "Lokasi belum dicantumkan"),
         description: String(pick(row, CAR_COLUMNS.description, "Informasi kendaraan belum tersedia.")),
         status: String(pick(row, CAR_COLUMNS.status, "tersedia")).toLowerCase()
@@ -118,23 +102,7 @@ function isAvailable(car) {
     return car.status === "tersedia";
 }
 
-const GITHUB_DEMO_CARS = [
-    { id: 1, slug: "toyota-avanza", brand: "Toyota", model: "Avanza 1.5 G", car_type: "MPV", transmission: "Automatic", price: 185000000, year: 2021, mileage: 32000, location: "Tangerang Selatan", status: "tersedia" },
-    { id: 2, slug: "honda-brio", brand: "Honda", model: "Brio Satya E", car_type: "Hatchback", transmission: "Manual", price: 145000000, year: 2022, mileage: 18000, location: "Jakarta Selatan", status: "tersedia" },
-    { id: 3, slug: "mitsubishi-xpander", brand: "Mitsubishi", model: "Xpander", car_type: "MPV", transmission: "Automatic", price: 225000000, year: 2021, mileage: 27000, location: "Depok", status: "tersedia" },
-    { id: 4, slug: "suzuki-xl7", brand: "Suzuki", model: "XL7 Alpha", car_type: "SUV", transmission: "Automatic", price: 210000000, year: 2022, mileage: 22000, location: "Bekasi", status: "tersedia" },
-    { id: 5, slug: "daihatsu-terios", brand: "Daihatsu", model: "Terios R", car_type: "SUV", transmission: "Automatic", price: 195000000, year: 2020, mileage: 35000, location: "Bogor", status: "tersedia" },
-    { id: 6, slug: "toyota-fortuner", brand: "Toyota", model: "Fortuner 2.4", car_type: "SUV", transmission: "Automatic", price: 390000000, year: 2020, mileage: 41000, location: "Tangerang", status: "tersedia" },
-    { id: 7, slug: "honda-civic", brand: "Honda", model: "Civic Turbo", car_type: "Sedan", transmission: "CVT", price: 330000000, year: 2019, mileage: 39000, location: "Jakarta Barat", status: "tersedia" },
-    { id: 8, slug: "honda-hrv", brand: "Honda", model: "HR-V SE", car_type: "SUV", transmission: "CVT", price: 285000000, year: 2021, mileage: 25000, location: "Tangerang Selatan", status: "tersedia" }
-];
-
 async function fetchCars() {
-    // GitHub Pages tidak dapat menjalankan PHP/MySQL. Gunakan katalog simulasi
-    // dan gambar lokal dari folder Picture agar tampilan frontend tetap dapat diuji.
-    if (location.hostname.endsWith("github.io")) {
-        return GITHUB_DEMO_CARS.map(normalizeCar);
-    }
     const response = await fetch(CATALOG_API_URL, {
         headers: { "Accept": "application/json" },
         cache: "no-store"
