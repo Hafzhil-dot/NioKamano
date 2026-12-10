@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Beli Mobil - NioKamano AUTOMOTIVE</title>
+
+    <!-- CSS UTAMA -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- FONT AWESOME -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <style>
+
+        /* =========================================
+           HALAMAN BELI MOBIL
+        ========================================= */
+
+        .page-header {
+            background: #000000;
+            color: #fff;
+            padding: 65px 0;
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #fffb00;
+            max-width: 600px;
+        }
+
+        .cars-page {
+    padding: 50px 0 80px;
+    min-height: 700px;
+
+    background-image:
+        linear-gradient(
+            rgba(241, 151, 6, 0.589),
+            rgba(7, 0, 0, 0.92)
+        ),
+        url(Picture/sampulBackground2.png);
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+        /* SEARCH AREA */
+
+        .search-section {
+            padding: 30px 0;
+            background: #ecaa12;
+            border-bottom: 1px solid #ff0000;
+        }
+
+        .search-box {
+            background: #ffffff;
+            border: 1px solid #000000;
+            padding: 6px;
+            display: flex;
+            border-radius: 4px;
+        }
+
+        .search-box i {
+            color: #000000;
+            padding: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            border: none;
+            background: #dfab00;
+            color: #fff;
+            padding: 0 25px;
+            border-radius: 3px;
+        }
+
+
+        /* MAIN CONTENT */
+
+        .cars-page {
+            padding: 55px 0 80px;
+        }
+
+        .cars-layout {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 35px;
+        }
+
+
+        /* FILTER */
+
+        .filter-box {
+            border: 1px solid #ffa200;
+            color: #fffb00;
+            background: #000000;
+            padding: 22px;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .filter-title {
+            font-size: 18px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ff0000;
+        }
+
+        .filter-group {
+            margin-bottom: 25px;
+        }
+
+        .filter-group h3 {
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .filter-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #f7f3f3;
+            margin-bottom: 9px;
+            cursor: pointer;
+        }
+
+        .filter-group input[type="checkbox"] {
+            accent-color: #111;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ddd;
+            background: #fc7f03be;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .reset-filter {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #222;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .reset-filter:hover {
+            background: #111;
+            color: #fff;
+        }
+
+
+        /* RESULT HEADER */
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .result-header h2 {
+            font-size: 22px;
+        }
+
+        .result-count {
+            color: #777;
+            font-size: 13px;
+        }
+
+
+        /* SORT */
+
+        .sort-select {
+            border: 1px solid #ddd;
+            padding: 9px 12px;
+            background: #fdfdfd;
+            outline: none;
+            font-size: 12px;
+        }
+
+
+        /* CAR GRID */
+
+        .buy-car-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .buy-car-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            overflow: hidden;
+            transition: .25s;
+        }
+
+        .buy-car-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.08);
+        }
+
+        .buy-car-image {
+            height: 190px;
+            position: relative;
+            background: #ddd;
+        }
+
+        .buy-car-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .condition-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #fff;
+            color: #111;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .buy-car-info {
+            padding: 18px;
+        }
+
+        .buy-car-brand {
+            color: #777;
+            font-size: 11px;
+        }
+
+        .buy-car-info h3 {
+            font-size: 16px;
+            margin: 4px 0 12px;
+        }
+
+        .buy-car-spec {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .buy-car-spec span {
+            font-size: 10px;
+            color: #777;
+        }
+
+        .buy-car-price {
+            margin-top: 14px;
+        }
+
+        .buy-car-price small {
+            display: block;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .buy-car-price strong {
+            display: block;
+            font-size: 18px;
+            margin-top: 2px;
+        }
+
+        .buy-car-location {
+            margin-top: 8px;
+            color: #777;
+            font-size: 10px;
+        }
+
+        .buy-car-location i {
+            margin-right: 4px;
+        }
+
+        .buy-car-detail {
+            display: block;
+            text-align: center;
+            background: #111;
+            color: #fff;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+
+        /* NO RESULT */
+
+        .no-result {
+            display: none;
+            text-align: center;
+            padding: 70px 20px;
+            border: 1px solid #eee;
+        }
+
+        .no-result i {
+            font-size: 40px;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+
+        .no-result h3 {
+            margin-bottom: 5px;
+        }
+
+        .no-result p {
+            color: #777;
+            font-size: 13px;
+        }
+
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 1000px) {
+
+            .cars-layout {
+                grid-template-columns: 200px 1fr;
+            }
+
+            .buy-car-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+
+        @media (max-width: 700px) {
+
+            .cars-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-box {
+                position: static;
+            }
+
+            .buy-car-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-header {
+                display: block;
+            }
+
+            .sort-select {
+                margin-top: 12px;
+            }
+
+            .page-header h1 {
+                font-size: 32px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <header class="navbar">
+
+        <div class="container nav-container">
+
+            <a href="index.html" class="logo">
+                NioKamano<span>AUTOMOTIVE</span>
+            </a>
+
+
+            <nav class="nav-menu">
+
+                <a href="index.html">
+                    Beranda
+                </a>
+
+                <a href="mobil.html" class="active">
+                    Beli Mobil
+                </a>
+
+                <a href="jual-mobil.html">
+                    Jual Mobil
+                </a>
+
+                <a href="index.html#tentang">
+                    Tentang Kami
+                </a>
+
+                <a href="index.html#faq">
+                    FAQ
+                </a>
+
+            </nav>
+
+
+            <div class="nav-right">
+
+                <a href="mobil.html" class="btn-outline">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    
+                    Cari Mobil
+                </a>
+
+                    <a href="login.html" id="authLink" class="btn-outline" style="margin-left:10px;">
+                        Masuk
+                    </a>
+            </div>
+
+
+            <button class="mobile-menu-btn" type="button" onclick="toggleMenu()" aria-label="Buka menu navigasi" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================================
+         PAGE HEADER
+    ========================================== -->
+
+    <section class="page-header">
+
+        <div class="container">
+
+            <span class="section-label">
+                NioKamano AUTOMOTIVE
+            </span>
+
+            <h1>
+                Beli Mobil
+            </h1>
+
+            <p>
+                Temukan mobil bekas berkualitas sesuai
+                kebutuhan dan budget Anda.
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         SEARCH
+    ========================================== -->
+
+    <section class="search-section">
+
+        <div class="container">
+
+            <div class="search-box">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Cari merek atau model mobil..."
+                >
+
+                <button onclick="filterCars()">
+                    Cari
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         CARS
+    ========================================== -->
+
+    <section class="cars-page" id="katalog">
+
+        <div class="container">
+
+            <div class="cars-layout">
+
+
+                <!-- =================================
+                     FILTER
+                ================================== -->
+
+                <aside class="filter-box">
+
+                    <h2 class="filter-title">
+                        Filter Mobil
+                    </h2>
+
+
+                    <!-- MEREK -->
+
+                    <div class="filter-group">
+
+                        <h3>
+                            Merek
+                        </h3>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="brand"
+                                value="Toyota"
+                            >
+                            Toyota
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="brand"
+                                value="Honda"
+                            >
+                            Honda
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="brand"
+                                value="Mitsubishi"
+                            >
+                            Mitsubishi
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="brand"
+                                value="Suzuki"
+                            >
+                            Suzuki
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="brand"
+                                value="Daihatsu"
+                            >
+                            Daihatsu
+                        </label>
+
+                    </div>
+
+
+                    <!-- TIPE -->
+
+                    <div class="filter-group">
+
+                        <h3>
+                            Tipe Mobil
+                        </h3>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="type"
+                                value="MPV"
+                            >
+                            MPV
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="type"
+                                value="SUV"
+                            >
+                            SUV
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="type"
+                                value="Hatchback"
+                            >
+                            Hatchback
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="type"
+                                value="Sedan"
+                            >
+                            Sedan
+                        </label>
+
+                    </div>
+
+
+                    <!-- TRANSMISI -->
+
+                    <div class="filter-group">
+
+                        <h3>
+                            Transmisi
+                        </h3>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="transmission"
+                                value="Automatic"
+                            >
+                            Automatic
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="transmission"
+                                value="Manual"
+                            >
+                            Manual
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="transmission"
+                                value="CVT"
+                            >
+                            CVT
+                        </label>
+
+                    </div>
+
+
+                    <!-- HARGA -->
+
+                    <div class="filter-group">
+
+                        <h3>
+                            Harga
+                        </h3>
+
+                        <select id="priceFilter">
+
+                            <option value="">
+                                Semua Harga
+                            </option>
+
+                            <option value="under150">
+                                Di bawah Rp 150 Juta
+                            </option>
+
+                            <option value="150-250">
+                                Rp 150 - 250 Juta
+                            </option>
+
+                            <option value="250-350">
+                                Rp 250 - 350 Juta
+                            </option>
+
+                            <option value="above350">
+                                Di atas Rp 350 Juta
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <button
+                        class="reset-filter"
+                        onclick="resetFilter()"
+                    >
+                        Reset Filter
+                    </button>
+
+                </aside>
+
+
+
+                <!-- =================================
+                     HASIL MOBIL
+                ================================== -->
+
+                <main>
+
+
+                    <div class="result-header">
+
+                        <div>
+
+                            <h2>
+                                Mobil Tersedia
+                            </h2>
+
+                            <span
+                                class="result-count"
+                                id="resultCount"
+                            >
+                                8 mobil ditemukan
+                            </span>
+
+                        </div>
+
+
+                        <select
+                            class="sort-select"
+                            id="sortFilter"
+                            onchange="sortCars()"
+                        >
+
+                            <option value="default">
+                                Urutkan
+                            </option>
+
+                            <option value="low">
+                                Harga Terendah
+                            </option>
+
+                            <option value="high">
+                                Harga Tertinggi
+                            </option>
+
+                            <option value="newest">
+                                Tahun Terbaru
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- =================================
+                         CAR GRID
+                    ================================== -->
+
+                    <div
+                        class="buy-car-grid"
+                        id="carGrid"
+                    >
+
+
+                        <!-- TOYOTA AVANZA -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Toyota"
+                            data-type="MPV"
+                            data-transmission="Automatic"
+                            data-price="220"
+                            data-year="2022"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/ToyotaAvanza1.5G.jpg"
+                                    alt="Toyota Avanza"
+                                >
+
+                                <span class="condition-badge">
+                                    Pilihan
+                                </span>
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Toyota
+                                </span>
+
+                                <h3>
+                                    Toyota Avanza 1.5 G
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2022
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        45.000 km
+                                    </span>
+
+                                    <span>
+                                        Automatic
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 220 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=avanza"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- HONDA BRIO -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Honda"
+                            data-type="Hatchback"
+                            data-transmission="Manual"
+                            data-price="175"
+                            data-year="2023"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/HondaBrioSatyaE.jpg"
+                                    alt="Honda Brio"
+                                >
+
+                                <span class="condition-badge">
+                                    Pilihan
+                                </span>
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Honda
+                                </span>
+
+                                <h3>
+                                    Honda Brio Satya E
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2023
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        30.000 km
+                                    </span>
+
+                                    <span>
+                                        Manual
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 175 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=brio"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- XPANDER -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Mitsubishi"
+                            data-type="MPV"
+                            data-transmission="Automatic"
+                            data-price="245"
+                            data-year="2022"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/MitsubishiXpander.jpg"
+                                    alt="Mitsubishi Xpander"
+                                >
+
+                                <span class="condition-badge">
+                                    Pilihan
+                                </span>
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Mitsubishi
+                                </span>
+
+                                <h3>
+                                    Mitsubishi Xpander
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2022
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        40.000 km
+                                    </span>
+
+                                    <span>
+                                        Automatic
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 245 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=xpander"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- HONDA HRV -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Honda"
+                            data-type="SUV"
+                            data-transmission="CVT"
+                            data-price="295"
+                            data-year="2022"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/HondaHR-vSE.jpg"
+                                    alt="Honda HR-V"
+                                >
+
+                                <span class="condition-badge">
+                                    Pilihan
+                                </span>
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Honda
+                                </span>
+
+                                <h3>
+                                    Honda HR-V SE
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2022
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        35.000 km
+                                    </span>
+
+                                    <span>
+                                        CVT
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 295 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=hrv"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- TOYOTA FORTUNER -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Toyota"
+                            data-type="SUV"
+                            data-transmission="Automatic"
+                            data-price="420"
+                            data-year="2021"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/ToyotaFortuner2.4.jpg"
+                                    alt="Toyota Fortuner"
+                                >
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Toyota
+                                </span>
+
+                                <h3>
+                                    Toyota Fortuner 2.4
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2021
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        52.000 km
+                                    </span>
+
+                                    <span>
+                                        Automatic
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 420 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=fortuner"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- SUZUKI XL7 -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Suzuki"
+                            data-type="MPV"
+                            data-transmission="Automatic"
+                            data-price="215"
+                            data-year="2022"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/SuzukiXL7Alpha.jpg"
+                                    alt="Suzuki XL7"
+                                >
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Suzuki
+                                </span>
+
+                                <h3>
+                                    Suzuki XL7 Alpha
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2022
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        38.000 km
+                                    </span>
+
+                                    <span>
+                                        Automatic
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 215 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=xl7"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- DAIHATSU TERIOS -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Daihatsu"
+                            data-type="SUV"
+                            data-transmission="Manual"
+                            data-price="195"
+                            data-year="2021"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/DaihatsuTeriosR.jpg"
+                                    alt="Daihatsu Terios"
+                                >
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Daihatsu
+                                </span>
+
+                                <h3>
+                                    Daihatsu Terios R
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2021
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        48.000 km
+                                    </span>
+
+                                    <span>
+                                        Manual
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 195 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=terios"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- CIVIC -->
+
+                        <article
+                            class="buy-car-card"
+                            data-brand="Honda"
+                            data-type="Sedan"
+                            data-transmission="CVT"
+                            data-price="380"
+                            data-year="2021"
+                        >
+
+                            <div class="buy-car-image">
+
+                                <img
+                                    src="Picture/HondaCivicTurbo.jpg"
+                                    alt="Honda Civic"
+                                >
+
+                            </div>
+
+
+                            <div class="buy-car-info">
+
+                                <span class="buy-car-brand">
+                                    Honda
+                                </span>
+
+                                <h3>
+                                    Honda Civic Turbo
+                                </h3>
+
+
+                                <div class="buy-car-spec">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        2021
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-solid fa-gauge"></i>
+                                        32.000 km
+                                    </span>
+
+                                    <span>
+                                        CVT
+                                    </span>
+
+                                </div>
+
+
+                                <div class="buy-car-price">
+
+                                    <small>
+                                        Harga
+                                    </small>
+
+                                    <strong>
+                                        Rp 380 Juta
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="buy-car-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    Tangerang Selatan
+
+                                </div>
+
+
+                                <a
+                                    href="detail-mobil.html?id=civic"
+                                    class="buy-car-detail"
+                                >
+                                    Lihat Detail
+                                </a>
+
+                            </div>
+
+                        </article>
+
+
+                    </div>
+
+
+
+                    <!-- NO RESULT -->
+
+                    <div
+                        class="no-result"
+                        id="noResult"
+                    >
+
+                        <i class="fa-solid fa-car-side"></i>
+
+                        <h3>
+                            Mobil Tidak Ditemukan
+                        </h3>
+
+                        <p>
+                            Coba ubah kata pencarian atau filter Anda.
+                        </p>
+
+                    </div>
+
+                </main>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="footer">
+
+        <div class="container footer-grid">
+
+
+            <div class="footer-about">
+
+                <a
+                    href="index.html"
+                    class="footer-logo"
+                >
+                    NioKamano<span>AUTOMOTIVE</span>
+                </a>
+
+                <p>
+                    Website jual beli mobil yang membantu
+                    Anda menemukan kendaraan sesuai kebutuhan.
+                </p>
+
+                <div class="social-media">
+
+                    <a href="#">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+
+                    <a href="#">
+                        <i class="fa-brands fa-facebook"></i>
+                    </a>
+
+                    <a href="#">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>
+                    Navigasi
+                </h3>
+
+                <a href="index.html">
+                    Beranda
+                </a>
+
+                <a href="mobil.html">
+                    Beli Mobil
+                </a>
+
+                <a href="jual-mobil.html">
+                    Jual Mobil
+                </a>
+
+                <a href="index.html#tentang">
+                    Tentang Kami
+                </a>
+
+                <a href="faq.html">
+                    FAQ
+                </a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>
+                    Kategori
+                </h3>
+
+                <a href="mobil.html?type=MPV">
+                    MPV
+                </a>
+
+                <a href="mobil.html?type=SUV">
+                    SUV
+                </a>
+
+                <a href="mobil.html?type=Hatchback">
+                    Hatchback
+                </a>
+
+                <a href="mobil.html?type=Sedan">
+                    Sedan
+                </a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>
+                    Hubungi Kami
+                </h3>
+
+                <p>
+                    <i class="fa-solid fa-phone"></i>
+                    0856-1701-246
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-envelope"></i>
+                    info@NioKamanoAutomotive.com
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Tangerang Selatan
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <div class="container">
+
+                <p>
+                    © 2026 NioKamano AUTOMOTIVE. Semua Hak Dilindungi.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script>
+
+        /*
+        ==========================================
+        DATA CARD MOBIL
+        ==========================================
+        */
+
+        const carCards = Array.from(
+            document.querySelectorAll(".buy-car-card")
+        );
+
+
+        /*
+        ==========================================
+        FILTER MOBIL
+        ==========================================
+        */
+
+        function filterCars() {
+
+            const search =
+                document
+                .getElementById("searchInput")
+                .value
+                .toLowerCase()
+                .trim();
+
+
+            const selectedBrands =
+                Array.from(
+                    document.querySelectorAll(
+                        'input[name="brand"]:checked'
+                    )
+                ).map(
+                    checkbox => checkbox.value
+                );
+
+
+            const selectedTypes =
+                Array.from(
+                    document.querySelectorAll(
+                        'input[name="type"]:checked'
+                    )
+                ).map(
+                    checkbox => checkbox.value
+                );
+
+
+            const selectedTransmissions =
+                Array.from(
+                    document.querySelectorAll(
+                        'input[name="transmission"]:checked'
+                    )
+                ).map(
+                    checkbox => checkbox.value
+                );
+
+
+            const price =
+                document.getElementById(
+                    "priceFilter"
+                ).value;
+
+
+            let visibleCount = 0;
+
+
+            carCards.forEach(card => {
+
+                const brand =
+                    card.dataset.brand;
+
+                const type =
+                    card.dataset.type;
+
+                const transmission =
+                    card.dataset.transmission;
+
+                const carPrice =
+                    Number(card.dataset.price);
+
+                const carName =
+                    card
+                    .querySelector("h3")
+                    .textContent
+                    .toLowerCase();
+
+
+                let show = true;
+
+
+                /*
+                SEARCH
+                */
+
+                if (search !== "") {
+                    const cleanSearch = search.toLowerCase().replace(/[-\s]/g, "");
+                    const cleanCarName = carName.toLowerCase().replace(/[-\s]/g, "");
+
+                    const cleanBrand = brand.toLowerCase().replace(/[-\s]/g, "");
+                    if (
+                        !cleanCarName.includes(cleanSearch) &&
+                        !cleanBrand.includes(cleanSearch) &&
+                        !carName.includes(search.toLowerCase()) &&
+                        !brand.toLowerCase().includes(search.toLowerCase())
+                    ) {
+                        show = false;
+                    }
+                }
+
+
+                /*
+                BRAND
+                */
+
+                if (
+                    selectedBrands.length > 0 &&
+                    !selectedBrands.includes(brand)
+                ) {
+
+                    show = false;
+
+                }
+
+
+                /*
+                TYPE
+                */
+
+                if (
+                    selectedTypes.length > 0 &&
+                    !selectedTypes.includes(type)
+                ) {
+
+                    show = false;
+
+                }
+
+
+                /*
+                TRANSMISSION
+                */
+
+                if (
+                    selectedTransmissions.length > 0 &&
+                    !selectedTransmissions.includes(transmission)
+                ) {
+
+                    show = false;
+
+                }
+
+
+                /*
+                PRICE
+                */
+
+                if (price === "under150" && carPrice >= 150) {
+
+                    show = false;
+
+                }
+
+                if (
+                    price === "150-250" &&
+                    (carPrice < 150 || carPrice > 250)
+                ) {
+
+                    show = false;
+
+                }
+
+                if (
+                    price === "250-350" &&
+                    (carPrice < 250 || carPrice > 350)
+                ) {
+
+                    show = false;
+
+                }
+
+                if (
+                    price === "above350" &&
+                    carPrice <= 350
+                ) {
+
+                    show = false;
+
+                }
+
+
+                /*
+                TAMPIL / SEMBUNYI
+                */
+
+                if (show) {
+
+                    card.style.display = "";
+
+                    visibleCount++;
+
+                } else {
+
+                    card.style.display = "none";
+
+                }
+
+            });
+
+
+            document.getElementById(
+                "resultCount"
+            ).textContent =
+                visibleCount + " mobil ditemukan";
+
+
+            document.getElementById(
+                "noResult"
+            ).style.display =
+                visibleCount === 0
+                ? "block"
+                : "none";
+
+        }
+
+
+        /*
+        ==========================================
+        CHECKBOX OTOMATIS FILTER
+        ==========================================
+        */
+
+        document
+        .querySelectorAll(
+            'input[type="checkbox"]'
+        )
+        .forEach(
+            checkbox => {
+
+                checkbox.addEventListener(
+                    "change",
+                    filterCars
+                );
+
+            }
+        );
+
+
+        /*
+        ==========================================
+        PRICE FILTER
+        ==========================================
+        */
+
+        document
+        .getElementById("priceFilter")
+        .addEventListener(
+            "change",
+            filterCars
+        );
+
+
+        /*
+        ==========================================
+        ENTER UNTUK SEARCH
+        ==========================================
+        */
+
+        document
+        .getElementById("searchInput")
+        .addEventListener(
+            "keypress",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    filterCars();
+
+                }
+
+            }
+        );
+
+
+        /*
+        ==========================================
+        RESET FILTER
+        ==========================================
+        */
+
+        function resetFilter() {
+
+            document
+            .getElementById("searchInput")
+            .value = "";
+
+
+            document
+            .querySelectorAll(
+                'input[type="checkbox"]'
+            )
+            .forEach(
+                checkbox => {
+                    checkbox.checked = false;
+                }
+            );
+
+
+            document
+            .getElementById("priceFilter")
+            .value = "";
+
+
+            carCards.forEach(
+                card => {
+                    card.style.display = "";
+                }
+            );
+
+
+            document.getElementById(
+                "resultCount"
+            ).textContent =
+                carCards.length +
+                " mobil ditemukan";
+
+
+            document.getElementById(
+                "noResult"
+            ).style.display = "none";
+
+        }
+
+
+        /*
+        ==========================================
+        SORT MOBIL
+        ==========================================
+        */
+
+        function sortCars() {
+
+            const sortValue =
+                document.getElementById(
+                    "sortFilter"
+                ).value;
+
+
+            const grid =
+                document.getElementById(
+                    "carGrid"
+                );
+
+
+            const cards =
+                Array.from(
+                    grid.querySelectorAll(
+                        ".buy-car-card"
+                    )
+                );
+
+
+            cards.sort(
+                (a, b) => {
+
+                    const priceA =
+                        Number(a.dataset.price);
+
+                    const priceB =
+                        Number(b.dataset.price);
+
+                    const yearA =
+                        Number(a.dataset.year);
+
+                    const yearB =
+                        Number(b.dataset.year);
+
+
+                    if (sortValue === "low") {
+
+                        return priceA - priceB;
+
+                    }
+
+
+                    if (sortValue === "high") {
+
+                        return priceB - priceA;
+
+                    }
+
+
+                    if (sortValue === "newest") {
+
+                        return yearB - yearA;
+
+                    }
+
+
+                    return 0;
+
+                }
+            );
+
+
+            cards.forEach(
+                card => {
+                    grid.appendChild(card);
+                }
+            );
+
+        }
+
+
+        /*
+        ==========================================
+        URL PARAMETER
+        ==========================================
+        */
+
+        function readURLFilter() {
+
+            const params =
+                new URLSearchParams(
+                    window.location.search
+                );
+
+
+            const brand =
+                params.get("brand");
+
+            const type =
+                params.get("type");
+
+            const price =
+                params.get("price");
+
+            const search =
+                params.get("search");
+
+
+            /*
+            BRAND
+            */
+
+            if (brand) {
+
+                document
+                .querySelectorAll(
+                    'input[name="brand"]'
+                )
+                .forEach(
+                    checkbox => {
+
+                        if (
+                            checkbox.value.toLowerCase() ===
+                            brand.toLowerCase()
+                        ) {
+
+                            checkbox.checked = true;
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            /*
+            TYPE
+            */
+
+            if (type) {
+
+                document
+                .querySelectorAll(
+                    'input[name="type"]'
+                )
+                .forEach(
+                    checkbox => {
+
+                        if (
+                            checkbox.value.toLowerCase() ===
+                            type.toLowerCase()
+                        ) {
+
+                            checkbox.checked = true;
+
+                        }
+
+                    }
+                );
+
+            }
+
+
+            /*
+            PRICE
+            */
+
+            if (price) {
+
+                document.getElementById(
+                    "priceFilter"
+                ).value = price;
+
+            }
+
+
+            /*
+            SEARCH
+            */
+
+            if (search) {
+
+                document.getElementById(
+                    "searchInput"
+                ).value = search;
+
+            }
+
+
+            if (
+                brand ||
+                type ||
+                price ||
+                search
+            ) {
+
+                filterCars();
+
+            }
+
+        }
+
+
+        /*
+        JALANKAN SAAT HALAMAN DIBUKA
+        */
+
+        readURLFilter();
+
+    </script>
+
+
+    <script src="cars.js"></script>
+
+</body>
+
+</html>
+```

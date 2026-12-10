@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Mobil - NioKamano AUTOMOTIVE</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        .detail-section {
+            padding: 60px 0;
+            background: #f8fafc;
+            min-height: 70vh;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .detail-image-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .detail-image-box img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .detail-info-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .detail-brand {
+            color: #E63946;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .detail-info-box h1 {
+            font-size: 28px;
+            color: #1E293B;
+            margin: 5px 0 15px 0;
+        }
+
+        .detail-price {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1E293B;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .spec-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .spec-item {
+            background: #f8fafc;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .spec-item small {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .spec-item strong {
+            font-size: 14px;
+            color: #1E293B;
+        }
+
+        .whatsapp-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            background: #25D366;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            text-align: center;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.2);
+        }
+
+        .whatsapp-btn:hover {
+            background: #20ba5a;
+            transform: translateY(-2px);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #E63946;
+        }
+
+        @media (max-width: 768px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                NioKamano<span>AUTOMOTIVE</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="index.html">Beranda</a>
+                <a href="mobil.html">Beli Mobil</a>
+                <a href="jual-mobil.html">Jual Mobil</a>
+                <a href="index.html#tentang">Tentang Kami</a>
+                <a href="index.html#faq">FAQ</a>
+            </nav>
+
+            <div class="nav-right">
+                <a href="login.html" id="authLink" class="btn-outline" style="margin-left:10px;">Masuk</a>
+            </div>
+            
+            <button class="mobile-menu-btn" type="button" onclick="toggleMenu()" aria-label="Buka menu navigasi" aria-expanded="false">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= DETAIL KONTEN ================= -->
+    <section class="detail-section">
+        <div class="container">
+            <a href="mobil.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Katalog Mobil
+            </a>
+
+            <div class="detail-grid">
+                <!-- GAMBAR MOBIL -->
+                <div class="detail-image-box">
+                    <img id="carImage" src="" alt="Foto Mobil">
+                </div>
+
+                <!-- INFORMASI SPESIFIKASI -->
+                <div class="detail-info-box">
+                    <span id="carBrand" class="detail-brand">Merek</span>
+                    <h1 id="carTitle">Nama Mobil</h1>
+                    <div id="carPrice" class="detail-price">Rp 0 Juta</div>
+
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <small>Tahun</small>
+                            <strong id="carYear">-</strong>
+                        </div>
+                        <div class="spec-item">
+                            <small>Kilometer</small>
+                            <strong id="carKm">-</strong>
+                        </div>
+                        <div class="spec-item">
+                            <small>Transmisi</small>
+                            <strong id="carTransmission">-</strong>
+                        </div>
+                        <div class="spec-item">
+                            <small>Lokasi Showroom</small>
+                            <strong>Tangerang Selatan</strong>
+                        </div>
+                    </div>
+
+                    <p style="color: #64748b; font-size: 14px; margin-bottom: 25px; line-height: 1.6;">
+                        Kendaraan telah melalui inspeksi menyeluruh di 150 titik. Dokumen (STNK & BPKB) dijamin keasliannya dan bebas dari banjir serta kecelakaan besar.
+                    </p>
+
+                    <a id="whatsappLink" href="#" target="_blank" class="whatsapp-btn">
+                        <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> Tanya / Booking Unit via WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="index.html" class="footer-logo">NioKamano<span>AUTOMOTIVE</span></a>
+                <p>Website jual beli mobil yang membantu Anda menemukan kendaraan sesuai kebutuhan.</p>
+            </div>
+            <div class="footer-column">
+                <h3>Navigasi</h3>
+                <a href="index.html">Beranda</a>
+                <a href="mobil.html">Beli Mobil</a>
+                <a href="jual-mobil.html">Jual Mobil</a>
+            </div>
+            <div class="footer-column">
+                <h3>Hubungi Kami</h3>
+                <p><i class="fa-solid fa-phone"></i> 0856-1701-246</p>
+                <p><i class="fa-solid fa-location-dot"></i> Tangerang Selatan</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>© 2026 NioKamano AUTOMOTIVE. Semua Hak Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= SCRIPT RENDER DATA DETAIL ================= -->
+    <script>
+        // Database data mobil sederhana
+        const carDatabase = {
+            "avanza": {
+                brand: "Toyota",
+                name: "Toyota Avanza 1.5 G",
+                price: "Rp 220 Juta",
+                year: "2022",
+                km: "45.000 km",
+                transmission: "Automatic",
+                image: "Picture/ToyotaAvanza1.5G.jpg"
+            },
+            "brio": {
+                brand: "Honda",
+                name: "Honda Brio Satya E",
+                price: "Rp 175 Juta",
+                year: "2023",
+                km: "30.000 km",
+                transmission: "Manual",
+                image: "Picture/HondaBrioSatyaE.jpg"
+            },
+            "xpander": {
+                brand: "Mitsubishi",
+                name: "Mitsubishi Xpander",
+                price: "Rp 245 Juta",
+                year: "2022",
+                km: "40.000 km",
+                transmission: "Automatic",
+                image: "Picture/MitsubishiXpander.jpg"
+            },
+            "hrv": {
+                brand: "Honda",
+                name: "Honda HR-V SE",
+                price: "Rp 295 Juta",
+                year: "2022",
+                km: "35.000 km",
+                transmission: "CVT",
+                image: "Picture/HondaHR-vSE.jpg"
+            },
+            "fortuner": {
+                brand: "Toyota",
+                name: "Toyota Fortuner 2.4",
+                price: "Rp 420 Juta",
+                year: "2021",
+                km: "52.000 km",
+                transmission: "Automatic",
+                image: "Picture/ToyotaFortuner2.4.jpg"
+            },
+            "xl7": {
+                brand: "Suzuki",
+                name: "Suzuki XL7 Alpha",
+                price: "Rp 215 Juta",
+                year: "2022",
+                km: "38.000 km",
+                transmission: "Automatic",
+                image: "Picture/SuzukiXL7Alpha.jpg"
+            },
+            "terios": {
+                brand: "Daihatsu",
+                name: "Daihatsu Terios R",
+                price: "Rp 195 Juta",
+                year: "2021",
+                km: "48.000 km",
+                transmission: "Manual",
+                image: "Picture/DaihatsuTeriosR.jpg"
+            },
+            "civic": {
+                brand: "Honda",
+                name: "Honda Civic Turbo",
+                price: "Rp 380 Juta",
+                year: "2021",
+                km: "32.000 km",
+                transmission: "CVT",
+                image: "Picture/HondaCivicTurbo.jpg"
+            }
+        };
+
+        // Ambil parameter ID dari URL (contoh: detail-mobil.html?id=avanza)
+        const urlParams = new URLSearchParams(window.location.search);
+        const carId = urlParams.get("id");
+
+        const carData = carDatabase[carId];
+
+        if (carData) {
+            document.getElementById("carBrand").textContent = carData.brand;
+            document.getElementById("carTitle").textContent = carData.name;
+            document.getElementById("carPrice").textContent = carData.price;
+            document.getElementById("carYear").textContent = carData.year;
+            document.getElementById("carKm").textContent = carData.km;
+            document.getElementById("carTransmission").textContent = carData.transmission;
+            document.getElementById("carImage").src = carData.image;
+
+            // Buat link otomatis ke WhatsApp
+            const message = encodeURIComponent(`Halo NioKamano Automotive, saya tertarik dengan mobil ${carData.name} (${carData.price}). Apakah unitnya masih tersedia?`);
+            document.getElementById("whatsappLink").href = `https://wa.me/628561701246?text=${message}`;
+        } else {
+            document.querySelector(".detail-section .container").innerHTML = `
+                <div style="text-align: center; padding: 50px;">
+                    <h2>Maaf, mobil tidak ditemukan.</h2>
+                    <p style="margin: 15px 0;">Silakan kembali ke katalog untuk memilih mobil lainnya.</p>
+                    <a href="mobil.html" class="detail-button" style="padding: 10px 20px; display:inline-block;">Kembali ke Katalog</a>
+                </div>
+            `;
+        }
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>

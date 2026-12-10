@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jual Mobil - NioKamano AUTOMOTIVE</title>
+
+    <!-- CSS UTAMA SESUAI STRUKTUR FOLDER BARU -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- FONT AWESOME UNTUK ICON -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* =========================================
+           GAYA KHUSUS HALAMAN JUAL MOBIL
+        ========================================= */
+        .page-header {
+            background: #111;
+            color: #ffb300;
+            padding: 65px 0;
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #ffffff;
+            max-width: 600px;
+        }
+        
+        .sell-form-section {
+            padding: 70px 0;
+            background: #de9606;
+        }
+
+        .form-container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: #f7f7f7;
+            padding: 40px;
+            border: 1px solid #ff0101;
+        }
+
+        .form-title {
+            font-size: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #000000;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #000000;
+        }
+
+        .form-group input, 
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .form-group input:focus, 
+        .form-group select:focus {
+            border-color: #000000;
+        }
+
+        .btn-submit {
+            background: #ff9c11;
+            color: #fff;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #000000;
+        }
+
+        /* RESPONSIVE UNTUK FORM */
+        @media (max-width: 700px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                NioKamano<span>AUTOMOTIVE</span>
+            </a>
+
+            <nav class="nav-menu">
+                <a href="index.html">Beranda</a>
+                <a href="mobil.html">Beli Mobil</a>
+                <a href="jual-mobil.html" class="active">Jual Mobil</a>
+                <a href="index.html#tentang">Tentang Kami</a>
+                <a href="index.html#faq">FAQ</a>
+            </nav>
+
+            <div class="nav-right">
+                <a href="mobil.html" class="btn-outline">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Cari Mobil
+                </a>
+                    <a href="login.html" id="authLink" class="btn-outline" style="margin-left:10px;">Masuk</a>
+            </div>
+
+            <button class="mobile-menu-btn" type="button" onclick="toggleMenu()" aria-label="Buka menu navigasi" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= PAGE HEADER ================= -->
+    <section class="page-header">
+        <div class="container">
+            <span class="section-label" style="color: #fff;">JUAL MOBIL ANDA</span>
+            <h1>Jual Mobil</h1>
+            <p>Proses cepat, harga transparan, dan tanpa ribet. Isi detail kendaraan Anda dan tim kami akan segera menghubungi.</p>
+        </div>
+    </section>
+
+    <!-- ================= FORM JUAL MOBIL ================= -->
+    <section class="sell-form-section">
+        <div class="container">
+            <div class="form-container">
+                <h2 class="form-title">Data Kendaraan</h2>
+                
+                <form id="sellForm" action="#" method="POST">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Merek Mobil</label>
+                            <select name="merek" required>
+                                <option value="">Pilih Merek</option>
+                                <option value="Toyota">Toyota</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Mitsubishi">Mitsubishi</option>
+                                <option value="Suzuki">Suzuki</option>
+                                <option value="Daihatsu">Daihatsu</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Model / Tipe Mobil</label>
+                            <input type="text" name="model" placeholder="Contoh: Avanza 1.5 G" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tahun Pembuatan</label>
+                            <select name="tahun" required>
+                                <option value="">Pilih Tahun</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                                <option value="2020">2020</option>
+                                <option value="Lama">2019 ke bawah</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Transmisi</label>
+                            <select name="transmisi" required>
+                                <option value="">Pilih Transmisi</option>
+                                <option value="Automatic">Automatic / CVT</option>
+                                <option value="Manual">Manual</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Jarak Tempuh (Kilometer)</label>
+                        <input type="number" name="kilometer" placeholder="Contoh: 45000" required>
+                    </div>
+
+                    <h2 class="form-title" style="margin-top: 40px;">Data Kontak</h2>
+
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" name="nama" placeholder="Masukkan nama Anda" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nomor WhatsApp / Telepon</label>
+                        <input type="tel" name="telepon" placeholder="Contoh: 081234567890" required>
+                    </div>
+
+                    <div id="formMessage" role="status" aria-live="polite" style="margin-bottom:12px;font-weight:600;"></div>
+
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-paper-plane" style="margin-right: 8px;"></i> Kirim Data Kendaraan
+                    </button>
+                    
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a href="index.html" class="footer-logo">
+                    NioKamano<span>AUTOMOTIVE</span>
+                </a>
+                <p>Website jual beli mobil yang membantu Anda menemukan kendaraan sesuai kebutuhan.</p>
+                <div class="social-media">
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-column">
+                <h3>Navigasi</h3>
+                <a href="index.html">Beranda</a>
+                <a href="mobil.html">Beli Mobil</a>
+                <a href="jual-mobil.html">Jual Mobil</a>
+                <a href="index.html#tentang">Tentang Kami</a>
+                <a href="faq.html">FAQ</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Kategori</h3>
+                <a href="mobil.html?type=MPV">MPV</a>
+                <a href="mobil.html?type=SUV">SUV</a>
+                <a href="mobil.html?type=Hatchback">Hatchback</a>
+                <a href="mobil.html?type=Sedan">Sedan</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Hubungi Kami</h3>
+                <p><i class="fa-solid fa-phone"></i> 0856-1701-246</p>
+                <p><i class="fa-solid fa-envelope"></i> info@NioKamanoAutomotive.com</p>
+                <p><i class="fa-solid fa-location-dot"></i> Tangerang Selatan</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <p>© 2026 NioKamano AUTOMOTIVE. Semua Hak Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= JAVASCRIPT ================= -->
+        <script src="script.js"></script>
+
+    <script>
+ document.getElementById("sellForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const message = document.getElementById("formMessage");
+  if (message) { message.style.color = "#8a5a00"; message.textContent = "Terima kasih. Formulir ini hanya contoh tampilan; data belum dikirim atau disimpan karena versi GitHub Pages tidak memakai backend."; }
+  alert("Terima kasih. Formulir ini hanya contoh tampilan; data belum dikirim atau disimpan karena versi GitHub Pages tidak memakai backend.");
+ });
+ </script>
+
+</body>
+</html>
