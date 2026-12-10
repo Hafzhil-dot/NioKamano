@@ -207,25 +207,13 @@
                     <div id="purchasePanel" style="margin-top:22px;padding-top:20px;border-top:1px solid #e2e8f0;">
                         <h2 style="font-size:18px;margin-bottom:8px;color:#1e293b;">Ajukan Pembelian</h2>
                         <p style="font-size:13px;color:#64748b;margin-bottom:12px;">Pengajuan ini belum merupakan pembayaran. Admin akan menghubungi kamu untuk konfirmasi lebih lanjut.</p>
-                        <button id="beliMobilButton" type="button" style="width:100%;padding:14px;border:0;border-radius:8px;background:#E63946;color:white;font-weight:700;font-size:15px;cursor:pointer;">Beli Mobil</button>
-                        <p id="adminPurchaseNote" hidden style="font-size:13px;color:#b00020;font-weight:600;">Fitur pengajuan pembelian hanya untuk akun pembeli. Kamu sedang login sebagai admin, sehingga tidak dapat membuat transaksi pembelian.</p>
-                        <form id="purchaseForm" hidden>
+                        <form id="purchaseForm">
                             <label for="buyerPhone" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">Nomor WhatsApp aktif</label>
                             <input id="buyerPhone" name="phone" type="tel" required minlength="9" maxlength="20" placeholder="Contoh: 081234567890" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;">
-                            <label for="paymentMethod" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">Metode pembayaran (simulasi)</label>
-                            <select id="paymentMethod" name="payment_method" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
-                                <option value="">Pilih metode pembayaran</option>
-                            </select>
-                            <p style="font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:10px;margin:0 0 12px 0;">Pembayaran pada website demo ini hanya <strong>simulasi</strong>: tidak terhubung payment gateway dan tidak memproses uang sungguhan.</p>
                             <label for="buyerNote" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">Catatan (opsional)</label>
                             <textarea id="buyerNote" name="note" maxlength="1000" rows="3" placeholder="Contoh: Saya ingin melihat unit terlebih dahulu." style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;resize:vertical;"></textarea>
                             <button id="purchaseButton" type="submit" style="width:100%;padding:14px;border:0;border-radius:8px;background:#1e293b;color:white;font-weight:700;cursor:pointer;">Kirim Pengajuan Pembelian</button>
                             <p id="purchaseMessage" role="status" aria-live="polite" style="font-size:13px;margin-top:10px;"></p>
-                            <div id="purchaseSuccess" hidden style="margin-top:14px;background:#dcfce7;border:1px solid #86efac;border-radius:8px;padding:14px;">
-                                <strong style="color:#15803d;">Pengajuan pembelian berhasil dikirim!</strong>
-                                <p id="purchaseSuccessDetail" style="font-size:13px;color:#166534;margin:8px 0 12px 0;line-height:1.6;"></p>
-                                <a href="riwayat-pembelian.html" class="detail-button" style="padding:10px 16px;display:inline-block;">Lihat Riwayat Pembelian</a>
-                            </div>
                         </form>
                     </div>
                 </div>
@@ -260,117 +248,65 @@
     </footer>
 
     <!-- ================= SCRIPT RENDER DATA DETAIL ================= -->
-    <script src="cars-data.js"></script>
-    <script src="store.js"></script>
     <script src="cars.js"></script>
     <script>
         const carId = new URLSearchParams(window.location.search).get("id");
 
         const purchaseForm = document.getElementById("purchaseForm");
         const purchasePanel = document.getElementById("purchasePanel");
-        const beliMobilButton = document.getElementById("beliMobilButton");
-        const adminPurchaseNote = document.getElementById("adminPurchaseNote");
-        const purchaseMessage = document.getElementById("purchaseMessage");
-        const purchaseButton = document.getElementById("purchaseButton");
-        const purchaseSuccess = document.getElementById("purchaseSuccess");
-        const purchaseSuccessDetail = document.getElementById("purchaseSuccessDetail");
         let currentCarAvailable = false;
-        let currentCar = null;
 
-        // Isi pilihan metode pembayaran simulasi dari store.js (E).
-        (function isiOpsiPembayaran() {
-            const select = document.getElementById("paymentMethod");
-            NK.PAYMENT_METHODS.forEach(function (metode) {
-                const opsi = document.createElement("option");
-                opsi.value = metode;
-                opsi.textContent = metode + " (simulasi)";
-                select.appendChild(opsi);
-            });
-        })();
-
-        // Bila halaman dibuka saat sudah login, sesuaikan panel sejak awal:
-        // admin tidak boleh membuat transaksi pembelian (F).
-        (function cekSesiAwal() {
-            const sesi = NK.getSession();
-            if (sesi && sesi.role !== "user") {
-                beliMobilButton.hidden = true;
-                adminPurchaseNote.hidden = false;
-            }
-        })();
-
-        // Tombol "Beli Mobil" membuka formulir pembelian.
-        beliMobilButton.addEventListener("click", function () {
-            const sesi = NK.getSession();
-            if (!sesi) {
-                // Wajib login sebelum membeli (F).
-                purchaseMessage.style.color = "#475569";
-                purchaseMessage.textContent = "Silakan login terlebih dahulu. Mengalihkan...";
-                beliMobilButton.disabled = true;
-                setTimeout(function () { window.location.href = "login.html"; }, 700);
-                return;
-            }
-            if (sesi.role !== "user") {
-                beliMobilButton.hidden = true;
-                adminPurchaseNote.hidden = false;
-                return;
-            }
-            beliMobilButton.hidden = true;
-            purchaseForm.hidden = false;
-            document.getElementById("buyerPhone").focus();
-        });
-
-        purchaseForm.addEventListener("submit", function (event) {
+        purchaseForm.addEventListener("submit", async function (event) {
             event.preventDefault();
-            purchaseSuccess.hidden = true;
-
-            const message = purchaseMessage;
+            const message = document.getElementById("purchaseMessage");
+            const button = document.getElementById("purchaseButton");
             if (!currentCarAvailable) {
-                message.style.color = "#b91c1c";
                 message.textContent = "Mobil ini tidak tersedia untuk diajukan.";
                 return;
             }
 
-            if (!purchaseForm.checkValidity()) {
-                purchaseForm.reportValidity();
-                return;
-            }
-
-            const formData = new FormData(purchaseForm);
+            button.disabled = true;
             message.style.color = "#475569";
             message.textContent = "Mengirim pengajuan...";
 
-            // Data transaksi disimpan ke localStorage melalui store.js (A.8).
-            const hasil = NK.createTransaction({
-                carKey: carId,
-                phone: formData.get("phone"),
-                note: formData.get("note"),
-                paymentMethod: formData.get("payment_method")
-            });
-
-            if (!hasil.success) {
-                if (hasil.code === "login") {
+            try {
+                const meResponse = await fetch("api/me.php", { cache: "no-store" });
+                const me = await meResponse.json();
+                if (!me.loggedIn) {
                     message.textContent = "Silakan login terlebih dahulu. Mengalihkan...";
-                    setTimeout(function () { window.location.href = "login.html"; }, 700);
+                    window.location.href = "login.html";
                     return;
                 }
-                message.style.color = "#b91c1c";
-                message.textContent = hasil.message;
-                return;
-            }
+                if (me.user && me.user.role !== "user") {
+                    throw new Error("Fitur pengajuan pembelian hanya untuk akun pembeli.");
+                }
 
-            // Notifikasi pengajuan pembelian berhasil (A.9).
-            message.textContent = "";
-            purchaseForm.reset();
-            purchaseForm.hidden = true;
-            const trx = hasil.transaction;
-            purchaseSuccessDetail.innerHTML =
-                "Nomor transaksi: <strong>" + escapeHtml(trx.id) + "</strong><br>" +
-                "Mobil: <strong>" + escapeHtml(trx.car_brand + " " + trx.car_model) + "</strong><br>" +
-                "Harga: <strong>" + NK.formatRupiah(trx.car_price) + "</strong><br>" +
-                "Metode pembayaran (simulasi): " + escapeHtml(trx.payment_method) + "<br>" +
-                "Status: " + escapeHtml(NK.STATUS_LABELS[trx.status]);
-            purchaseSuccess.hidden = false;
-            purchaseSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                const formData = new FormData(purchaseForm);
+                formData.append("car_slug", carId);
+                const response = await fetch("api/create-order.php", {
+                    method: "POST",
+                    body: formData,
+                    headers: { "Accept": "application/json" }
+                });
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error("Respons create-order.php bukan JSON:", responseText);
+                    throw new Error("Server mengirim pesan PHP, bukan JSON. Periksa error pada PHP atau log Apache.");
+                }
+                if (!response.ok || !result.success) throw new Error(result.message || "Pengajuan gagal dikirim.");
+
+                message.style.color = "#15803d";
+                message.textContent = result.message + " Nomor pengajuan: #" + result.order_id;
+                purchaseForm.reset();
+            } catch (error) {
+                message.style.color = "#b91c1c";
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
         });
 
         function showNotFound(text) {
@@ -388,7 +324,6 @@
                 const cars = await fetchCars();
                 const car = cars.find(c => c.key === carId || String(c.id) === carId);
                 if (!car) return showNotFound("Maaf, mobil tidak ditemukan.");
-                currentCar = car;
 
                 document.title = car.name + " - NioKamano AUTOMOTIVE";
                 document.getElementById("carBrand").textContent = car.brand;

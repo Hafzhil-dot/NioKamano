@@ -280,9 +280,7 @@
     </footer>
 
     <!-- ================= JAVASCRIPT ================= -->
-    <script src="cars-data.js"></script>
-    <script src="store.js"></script>
-    <script src="script.js"></script>
+        <script src="script.js"></script>
 
     <script>
     document.getElementById("sellForm").addEventListener("submit", async function (event) {
@@ -297,17 +295,11 @@
         pesan.textContent = "";
 
         try {
-            // Pengajuan disimpan ke localStorage (store.js), bukan api/submit-sell.php.
-            const formData = new FormData(form);
-            const hasil = NK.createSubmission({
-                merek: formData.get("merek"),
-                model: formData.get("model"),
-                tahun: formData.get("tahun"),
-                transmisi: formData.get("transmisi"),
-                kilometer: formData.get("kilometer"),
-                nama: formData.get("nama"),
-                telepon: formData.get("telepon")
+            const response = await fetch("api/submit-sell.php", {
+                method: "POST",
+                body: new FormData(form)
             });
+            const hasil = await response.json();
 
             pesan.style.color = hasil.success ? "#1b7f3b" : "#b00020";
             pesan.textContent = hasil.message;
@@ -321,7 +313,7 @@
         } catch (error) {
             console.error(error);
             pesan.style.color = "#b00020";
-            pesan.textContent = "Gagal mengirim data. Muat ulang halaman dan coba lagi.";
+            pesan.textContent = "Tidak dapat menghubungi server. Periksa koneksi dan pastikan Apache/MySQL aktif.";
         } finally {
             tombol.disabled = false;
             tombol.textContent = "Kirim Data Kendaraan";

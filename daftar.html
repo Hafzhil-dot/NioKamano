@@ -80,8 +80,6 @@
         </div>
     </section>
 
-    <script src="cars-data.js"></script>
-    <script src="store.js"></script>
     <script src="script.js"></script>
     <script>
     document.getElementById("daftarForm").addEventListener("submit", async function (event) {
@@ -96,9 +94,8 @@
         pesan.textContent = "";
 
         try {
-            // Pendaftaran disimpan ke localStorage (store.js), bukan api/register.php.
-            const formData = new FormData(form);
-            const hasil = await NK.register(formData.get("nama"), formData.get("email"), formData.get("password"));
+            const response = await fetch("api/register.php", { method: "POST", body: new FormData(form) });
+            const hasil = await response.json();
 
             pesan.style.color = hasil.success ? "#1b7f3b" : "#b00020";
             pesan.textContent = hasil.message;
@@ -110,7 +107,7 @@
         } catch (error) {
             console.error(error);
             pesan.style.color = "#b00020";
-            pesan.textContent = "Gagal memproses pendaftaran. Coba lagi.";
+            pesan.textContent = "Tidak dapat menghubungi server. Periksa koneksi dan coba lagi.";
         } finally {
             tombol.disabled = false;
             tombol.textContent = "Daftar";
