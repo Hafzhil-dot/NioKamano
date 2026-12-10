@@ -69,6 +69,21 @@
                     <button type="submit" class="btn-submit">Masuk</button>
                 </form>
 
+                <div class="github-demo-box" style="margin-top:24px;padding:18px;background:#fff;border:1px solid #ddd;border-radius:8px;">
+                    <h2 style="font-size:18px;margin:0 0 8px;">Akun Demo</h2>
+                    <p style="font-size:13px;color:#555;margin:0 0 14px;">Pilih salah satu aktor untuk mengisi formulir login secara otomatis.</p>
+                    <div style="display:grid;gap:10px;">
+                        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+                            <span style="font-size:13px;"><b>Admin</b><br><code>admin-demo@niokamano.test</code></span>
+                            <button type="button" class="btn-demo" data-demo="admin" style="padding:9px 12px;border:0;border-radius:5px;background:#111;color:#fff;cursor:pointer;">Coba akun</button>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+                            <span style="font-size:13px;"><b>User</b><br><code>demo@niokamano.test</code></span>
+                            <button type="button" class="btn-demo" data-demo="user" style="padding:9px 12px;border:0;border-radius:5px;background:#111;color:#fff;cursor:pointer;">Coba akun</button>
+                        </div>
+                    </div>
+                    <p style="font-size:12px;color:#777;line-height:1.5;margin:14px 0 0;">Mode demo GitHub berjalan di browser tanpa PHP/MySQL. Data ini hanya simulasi untuk demonstrasi, bukan autentikasi produksi.</p>
+                </div>
                 <p class="auth-switch">Belum punya akun? <a href="daftar.html">Daftar</a></p>
             </div>
         </div>
@@ -76,34 +91,66 @@
 
     <script src="script.js"></script>
     <script>
-    document.getElementById("loginForm").addEventListener("submit", async function (event) {
+    const DEMO_ACCOUNTS = {
+        admin: { email: "admin-demo@niokamano.test", password: "AdminDemo2026!", nama: "Administrator", role: "admin" },
+        user: { email: "demo@niokamano.test", password: "NioDemo2026!", nama: "User Demo", role: "user" }
+    };
+    const isGitHubPages = location.hostname.endsWith("github.io");
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("formMessage");
+
+    document.querySelectorAll("[data-demo]").forEach(function(button) {
+        button.addEventListener("click", function() {
+            const account = DEMO_ACCOUNTS[button.dataset.demo];
+            document.getElementById("email").value = account.email;
+            document.getElementById("password").value = account.password;
+            message.style.color = "#1b7f3b";
+            message.textContent = "Akun demo " + account.role + " berhasil diisikan. Tekan Masuk.";
+        });
+    });
+
+    form.addEventListener("submit", async function(event) {
         event.preventDefault();
-
-        const form = event.target;
-        const pesan = document.getElementById("formMessage");
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        const password = document.getElementById("password").value;
         const tombol = form.querySelector(".btn-submit");
-
         tombol.disabled = true;
         tombol.textContent = "Memproses...";
-        pesan.textContent = "";
+        message.textContent = "";
+
+        if (isGitHubPages) {
+            const account = Object.values(DEMO_ACCOUNTS).find(function(item) {
+                return item.email === email && item.password === password;
+            });
+            if (!account) {
+                message.style.color = "#b00020";
+                message.textContent = "Email atau password demo tidak sesuai. Gunakan salah satu akun demo yang tersedia.";
+                tombol.disabled = false;
+                tombol.textContent = "Masuk";
+                return;
+            }
+            localStorage.setItem("niokamano_github_demo_user", JSON.stringify({
+                nama: account.nama, email: account.email, role: account.role, mode: "demo"
+            }));
+            message.style.color = "#1b7f3b";
+            message.textContent = "Login demo berhasil. Mengalihkan...";
+            setTimeout(function() {
+                location.href = account.role === "admin" ? "admin.html" : "index.html";
+            }, 500);
+            return;
+        }
 
         try {
             const response = await fetch("api/login.php", { method: "POST", body: new FormData(form) });
             const hasil = await response.json();
-
-            pesan.style.color = hasil.success ? "#1b7f3b" : "#b00020";
-            pesan.textContent = hasil.message;
-
-            if (hasil.success) {
-                setTimeout(function () {
-                    window.location.href = hasil.role === "admin" ? "admin.html" : "index.html";
-                }, 800);
-            } 
-            
+            message.style.color = hasil.success ? "#1b7f3b" : "#b00020";
+            message.textContent = hasil.message;
+            if (hasil.success) setTimeout(function() {
+                location.href = hasil.role === "admin" ? "admin.html" : "index.html";
+            }, 800);
         } catch (error) {
-            console.error(error);
-            pesan.style.color = "#b00020";
-            pesan.textContent = "Tidak dapat menghubungi server. Periksa koneksi dan coba lagi.";
+            message.style.color = "#b00020";
+            message.textContent = "Tidak dapat menghubungi server. Periksa koneksi dan coba lagi.";
         } finally {
             tombol.disabled = false;
             tombol.textContent = "Masuk";
