@@ -192,18 +192,30 @@
                             <strong id="carTransmission">-</strong>
                         </div>
                         <div class="spec-item">
-                            <small>Lokasi Showroom</small>
-                            <strong>Tangerang Selatan</strong>
+                            <small>Lokasi</small>
+                            <strong id="carLocation">-</strong>
                         </div>
                     </div>
 
-                    <p style="color: #64748b; font-size: 14px; margin-bottom: 25px; line-height: 1.6;">
-                        Kendaraan telah melalui inspeksi menyeluruh di 150 titik. Dokumen (STNK & BPKB) dijamin keasliannya dan bebas dari banjir serta kecelakaan besar.
+                    <p id="carDescription" style="color: #64748b; font-size: 14px; margin-bottom: 25px; line-height: 1.6;">
+                        Memuat deskripsi kendaraan...
                     </p>
-
-                    <a id="whatsappLink" href="#" target="_blank" class="whatsapp-btn">
+                    <p id="carStatus" style="font-weight:700;margin-bottom:15px;"></p>
+                    <a id="whatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="whatsapp-btn">
                         <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> Tanya / Booking Unit via WhatsApp
                     </a>
+                    <div id="purchasePanel" style="margin-top:22px;padding-top:20px;border-top:1px solid #e2e8f0;">
+                        <h2 style="font-size:18px;margin-bottom:8px;color:#1e293b;">Ajukan Pembelian</h2>
+                        <p style="font-size:13px;color:#64748b;margin-bottom:12px;">Pengajuan ini belum merupakan pembayaran. Admin akan menghubungi kamu untuk konfirmasi lebih lanjut.</p>
+                        <form id="purchaseForm">
+                            <label for="buyerPhone" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">Nomor WhatsApp aktif</label>
+                            <input id="buyerPhone" name="phone" type="tel" required minlength="9" maxlength="20" placeholder="Contoh: 081234567890" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;">
+                            <label for="buyerNote" style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">Catatan (opsional)</label>
+                            <textarea id="buyerNote" name="note" maxlength="1000" rows="3" placeholder="Contoh: Saya ingin melihat unit terlebih dahulu." style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;resize:vertical;"></textarea>
+                            <button id="purchaseButton" type="submit" style="width:100%;padding:14px;border:0;border-radius:8px;background:#1e293b;color:white;font-weight:700;cursor:pointer;">Kirim Pengajuan Pembelian</button>
+                            <p id="purchaseMessage" role="status" aria-live="polite" style="font-size:13px;margin-top:10px;"></p>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -236,110 +248,125 @@
     </footer>
 
     <!-- ================= SCRIPT RENDER DATA DETAIL ================= -->
+    <script src="cars.js"></script>
     <script>
-        // Database data mobil sederhana
-        const carDatabase = {
-            "avanza": {
-                brand: "Toyota",
-                name: "Toyota Avanza 1.5 G",
-                price: "Rp 220 Juta",
-                year: "2022",
-                km: "45.000 km",
-                transmission: "Automatic",
-                image: "Picture/ToyotaAvanza1.5G.jpg"
-            },
-            "brio": {
-                brand: "Honda",
-                name: "Honda Brio Satya E",
-                price: "Rp 175 Juta",
-                year: "2023",
-                km: "30.000 km",
-                transmission: "Manual",
-                image: "Picture/HondaBrioSatyaE.jpg"
-            },
-            "xpander": {
-                brand: "Mitsubishi",
-                name: "Mitsubishi Xpander",
-                price: "Rp 245 Juta",
-                year: "2022",
-                km: "40.000 km",
-                transmission: "Automatic",
-                image: "Picture/MitsubishiXpander.jpg"
-            },
-            "hrv": {
-                brand: "Honda",
-                name: "Honda HR-V SE",
-                price: "Rp 295 Juta",
-                year: "2022",
-                km: "35.000 km",
-                transmission: "CVT",
-                image: "Picture/HondaHR-vSE.jpg"
-            },
-            "fortuner": {
-                brand: "Toyota",
-                name: "Toyota Fortuner 2.4",
-                price: "Rp 420 Juta",
-                year: "2021",
-                km: "52.000 km",
-                transmission: "Automatic",
-                image: "Picture/ToyotaFortuner2.4.jpg"
-            },
-            "xl7": {
-                brand: "Suzuki",
-                name: "Suzuki XL7 Alpha",
-                price: "Rp 215 Juta",
-                year: "2022",
-                km: "38.000 km",
-                transmission: "Automatic",
-                image: "Picture/SuzukiXL7Alpha.jpg"
-            },
-            "terios": {
-                brand: "Daihatsu",
-                name: "Daihatsu Terios R",
-                price: "Rp 195 Juta",
-                year: "2021",
-                km: "48.000 km",
-                transmission: "Manual",
-                image: "Picture/DaihatsuTeriosR.jpg"
-            },
-            "civic": {
-                brand: "Honda",
-                name: "Honda Civic Turbo",
-                price: "Rp 380 Juta",
-                year: "2021",
-                km: "32.000 km",
-                transmission: "CVT",
-                image: "Picture/HondaCivicTurbo.jpg"
+        const carId = new URLSearchParams(window.location.search).get("id");
+
+        const purchaseForm = document.getElementById("purchaseForm");
+        const purchasePanel = document.getElementById("purchasePanel");
+        let currentCarAvailable = false;
+
+        purchaseForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const message = document.getElementById("purchaseMessage");
+            const button = document.getElementById("purchaseButton");
+            if (!currentCarAvailable) {
+                message.textContent = "Mobil ini tidak tersedia untuk diajukan.";
+                return;
             }
-        };
 
-        // Ambil parameter ID dari URL (contoh: detail-mobil.html?id=avanza)
-        const urlParams = new URLSearchParams(window.location.search);
-        const carId = urlParams.get("id");
+            button.disabled = true;
+            message.style.color = "#475569";
+            message.textContent = "Mengirim pengajuan...";
 
-        const carData = carDatabase[carId];
+            try {
+                const meResponse = await fetch("api/me.php", { cache: "no-store" });
+                const me = await meResponse.json();
+                if (!me.loggedIn) {
+                    message.textContent = "Silakan login terlebih dahulu. Mengalihkan...";
+                    window.location.href = "login.html";
+                    return;
+                }
+                if (me.user && me.user.role !== "user") {
+                    throw new Error("Fitur pengajuan pembelian hanya untuk akun pembeli.");
+                }
 
-        if (carData) {
-            document.getElementById("carBrand").textContent = carData.brand;
-            document.getElementById("carTitle").textContent = carData.name;
-            document.getElementById("carPrice").textContent = carData.price;
-            document.getElementById("carYear").textContent = carData.year;
-            document.getElementById("carKm").textContent = carData.km;
-            document.getElementById("carTransmission").textContent = carData.transmission;
-            document.getElementById("carImage").src = carData.image;
+                const formData = new FormData(purchaseForm);
+                formData.append("car_slug", carId);
+                const response = await fetch("api/create-order.php", {
+                    method: "POST",
+                    body: formData,
+                    headers: { "Accept": "application/json" }
+                });
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error("Respons create-order.php bukan JSON:", responseText);
+                    throw new Error("Server mengirim pesan PHP, bukan JSON. Periksa error pada PHP atau log Apache.");
+                }
+                if (!response.ok || !result.success) throw new Error(result.message || "Pengajuan gagal dikirim.");
 
-            // Buat link otomatis ke WhatsApp
-            const message = encodeURIComponent(`Halo NioKamano Automotive, saya tertarik dengan mobil ${carData.name} (${carData.price}). Apakah unitnya masih tersedia?`);
-            document.getElementById("whatsappLink").href = `https://wa.me/628561701246?text=${message}`;
-        } else {
+                message.style.color = "#15803d";
+                message.textContent = result.message + " Nomor pengajuan: #" + result.order_id;
+                purchaseForm.reset();
+            } catch (error) {
+                message.style.color = "#b91c1c";
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        function showNotFound(text) {
             document.querySelector(".detail-section .container").innerHTML = `
                 <div style="text-align: center; padding: 50px;">
-                    <h2>Maaf, mobil tidak ditemukan.</h2>
+                    <h2>${escapeHtml(text)}</h2>
                     <p style="margin: 15px 0;">Silakan kembali ke katalog untuk memilih mobil lainnya.</p>
                     <a href="mobil.html" class="detail-button" style="padding: 10px 20px; display:inline-block;">Kembali ke Katalog</a>
-                </div>
-            `;
+                </div>`;
         }
+
+        (async function () {
+            if (!carId) return showNotFound("Maaf, mobil tidak ditemukan.");
+            try {
+                const cars = await fetchCars();
+                const car = cars.find(c => c.key === carId || String(c.id) === carId);
+                if (!car) return showNotFound("Maaf, mobil tidak ditemukan.");
+
+                document.title = car.name + " - NioKamano AUTOMOTIVE";
+                document.getElementById("carBrand").textContent = car.brand;
+                document.getElementById("carTitle").textContent = car.name;
+                document.getElementById("carPrice").textContent = car.priceText;
+                document.getElementById("carYear").textContent = car.year;
+                document.getElementById("carKm").textContent = car.kmText;
+                document.getElementById("carTransmission").textContent = car.transmission;
+                document.getElementById("carLocation").textContent = car.location;
+                document.getElementById("carDescription").textContent = car.description || "Informasi kendaraan belum tersedia.";
+
+                const img = document.getElementById("carImage");
+                img.src = car.image;
+                img.alt = car.name;
+                img.onerror = function () {
+                    this.onerror = null;
+                    this.src = "Picture/sampulBackground.png";
+                };
+
+                const status = document.getElementById("carStatus");
+                const whatsapp = document.getElementById("whatsappLink");
+                if (car.status === "tersedia") {
+                    currentCarAvailable = true;
+                    status.textContent = "Status: Tersedia";
+                    status.style.color = "#15803d";
+                    const message = encodeURIComponent(`Halo NioKamano Automotive, saya tertarik dengan mobil ${car.name} (${car.priceText}). Apakah unitnya masih tersedia?`);
+                    whatsapp.href = `https://wa.me/628561701246?text=${message}`;
+                } else {
+                    currentCarAvailable = false;
+                    purchasePanel.style.display = "none";
+                    status.textContent = "Status: Terjual";
+                    status.style.color = "#b91c1c";
+                    whatsapp.removeAttribute("href");
+                    whatsapp.textContent = "Unit sudah terjual";
+                    whatsapp.style.pointerEvents = "none";
+                    whatsapp.style.background = "#64748b";
+                    whatsapp.setAttribute("aria-disabled", "true");
+                }
+            } catch (error) {
+                console.error(error);
+                showNotFound("Data mobil gagal dimuat.");
+            }
+        })();
     </script>
 
     <script src="script.js"></script>

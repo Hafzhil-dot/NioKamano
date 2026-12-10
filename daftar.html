@@ -57,14 +57,14 @@
                 <h1>Daftar Akun</h1>
                 <p class="sub">Buat akun NioKamano Anda.</p>
 
-                <form id="daftarForm" novalidate>
+                <form id="daftarForm">
                     <div class="form-group">
                         <label for="nama">Nama Lengkap</label>
-                        <input type="text" id="nama" name="nama" autocomplete="name" required>
+                        <input type="text" id="nama" name="nama" autocomplete="name" minlength="2" maxlength="100" required>
                     </div>
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" autocomplete="email" required>
+                        <input type="email" id="email" name="email" autocomplete="email" maxlength="190" required>
                     </div>
                     <div class="form-group">
                         <label for="password">Password (minimal 8 karakter)</label>
@@ -82,12 +82,37 @@
 
     <script src="script.js"></script>
     <script>
- document.getElementById("daftarForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-  const message = document.getElementById("formMessage");
-  if (message) { message.style.color = "#8a5a00"; message.textContent = "Ini adalah versi tampilan demo di GitHub Pages. Pendaftaran akun belum tersimpan ke database."; }
-  alert("Ini adalah versi tampilan demo di GitHub Pages. Pendaftaran akun belum tersimpan ke database.");
- });
- </script>
+    document.getElementById("daftarForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const pesan = document.getElementById("formMessage");
+        const tombol = form.querySelector(".btn-submit");
+
+        tombol.disabled = true;
+        tombol.textContent = "Memproses...";
+        pesan.textContent = "";
+
+        try {
+            const response = await fetch("api/register.php", { method: "POST", body: new FormData(form) });
+            const hasil = await response.json();
+
+            pesan.style.color = hasil.success ? "#1b7f3b" : "#b00020";
+            pesan.textContent = hasil.message;
+
+            if (hasil.success) {
+                form.reset();
+                setTimeout(function () { window.location.href = "login.html"; }, 1200);
+            }
+        } catch (error) {
+            console.error(error);
+            pesan.style.color = "#b00020";
+            pesan.textContent = "Tidak dapat menghubungi server. Periksa koneksi dan coba lagi.";
+        } finally {
+            tombol.disabled = false;
+            tombol.textContent = "Daftar";
+        }
+    });
+    </script>
 </body>
 </html>

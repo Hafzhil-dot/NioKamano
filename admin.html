@@ -20,6 +20,7 @@
         .badge.menunggu { background: #fff3cd; color: #7a5b00; }
         .badge.diterima { background: #d4edda; color: #14532d; }
         .badge.ditolak  { background: #f8d7da; color: #7f1d1d; }
+        .badge.dikonfirmasi { background: #d4edda; color: #14532d; }
         .aksi button { border: none; padding: 7px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; margin-right: 6px; }
         .btn-terima { background: #1b7f3b; color: #fff; }
         .btn-tolak  { background: #b00020; color: #fff; }
@@ -82,6 +83,22 @@
                     </tbody>
                 </table>
             </div>
+            <h1 style="margin-top:50px;">Pengajuan Pembelian</h1>
+            <p class="admin-sub">Permintaan pembelian dari akun pelanggan. Konfirmasi akan mengubah status mobil menjadi terjual dan mencatat transaksi.</p>
+            <div class="table-wrap">
+                <table class="admin-table" style="min-width:1050px;">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th><th>Pembeli</th><th>Kontak</th><th>Mobil</th>
+                            <th>Harga saat diajukan</th><th>Catatan</th><th>Status</th><th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderBody">
+                        <tr><td colspan="8" class="admin-msg">Memuat pengajuan pembelian...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
             <h1 style="margin-top:50px;">Laporan Penjualan</h1>
             <p class="admin-sub">Ringkasan penjualan, marketing, dan reward.</p>
             <div class="report-grid">
@@ -114,15 +131,242 @@
 
     <script src="script.js"></script>
     <script>
-    // Halaman admin pada GitHub Pages hanya untuk memperlihatkan rancangan antarmuka.
-    document.addEventListener("DOMContentLoaded", function () {
-      const body = document.getElementById("submissionBody");
-      if (body) body.innerHTML = '<tr><td colspan="8" class="admin-msg">Data pengajuan akan tampil setelah backend dan database diaktifkan.</td></tr>';
-      ["rptTerbanyak", "rptMerek", "rptMarketing", "rptReward"].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = "Laporan belum terhubung ke database pada versi demo.";
-      });
+    function esc(v) {
+        return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    // 08123... -> 628123... untuk tautan WhatsApp
+    function waNumber(phone) {
+        let p = String(phone).replace(/\D/g, "");
+        if (p.startsWith("0")) p = "62" + p.slice(1);
+        return p;
+    }
+
+    function setMessage(text) {
+        document.getElementById("submissionBody").innerHTML =
+            '<tr><td colspan="8" class="admin-msg">' + esc(text) + "</td></tr>";
+    }
+
+    function renderRows(rows) {
+        if (!rows.length) return setMessage("Belum ada pengajuan.");
+
+        document.getElementById("submissionBody").innerHTML = rows.map(function (r) {
+            const km = Number(r.mileage).toLocaleString("id-ID");
+            const aksi = r.status === "menunggu"
+                ? '<button class="btn-terima" data-id="' + esc(r.id) + '" data-status="diterima">Terima</button>' +
+                  '<button class="btn-tolak"  data-id="' + esc(r.id) + '" data-status="ditolak">Tolak</button>'
+                : "-";
+
+            return "<tr>" +
+                "<td>" + esc(r.created_at) + "</td>" +
+                "<td><strong>" + esc(r.brand) + "</strong><br>" + esc(r.model) + "</td>" +
+                "<td>" + esc(r.year_label) + "</td>" +
+                "<td>" + esc(km) + " km</td>" +
+                "<td>" + esc(r.transmission) + "</td>" +
+                "<td>" + esc(r.seller_name) + "<br>" +
+                    '<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/' + waNumber(r.phone) + '">' + esc(r.phone) + "</a></td>" +
+                '<td><span class="badge ' + esc(r.status) + '">' + esc(r.status) + "</span></td>" +
+                '<td class="aksi">' + aksi + "</td>" +
+                "</tr>";
+        }).join("");
+    }
+
+    function rupiah(n) {
+    return "Rp " + Number(n || 0).toLocaleString("id-ID");
+}
+
+function tabel(kolom, baris, kelasBaris) {
+    if (!baris.length) return "<p>Belum ada data.</p>";
+    const head = "<tr>" + kolom.map(function (k) { return "<th>" + esc(k.judul) + "</th>"; }).join("") + "</tr>";
+    const body = baris.map(function (r, i) {
+        return '<tr class="' + (kelasBaris && i === 0 ? kelasBaris : "") + '">' +
+            kolom.map(function (k) { return "<td>" + esc(k.nilai(r, i)) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+}
+
+async function muatLaporan(jenis, targetId, kolom, kelasBaris) {
+    const target = document.getElementById(targetId);
+    try {
+        const response = await fetch("api/admin-reports.php?jenis=" + jenis, { cache: "no-store" });
+        const hasil = await response.json();
+        if (!hasil.success) throw new Error(hasil.message);
+        target.innerHTML = tabel(kolom, hasil.data, kelasBaris);
+    } catch (error) {
+        console.error(error);
+        target.textContent = "Gagal memuat laporan: " + error.message;
+    }
+}
+
+function muatSemuaLaporan() {
+    muatLaporan("terbanyak", "rptTerbanyak", [
+        { judul: "#",     nilai: function (r, i) { return i + 1; } },
+        { judul: "Mobil", nilai: function (r) { return r.brand + " " + r.model; } },
+        { judul: "Unit",  nilai: function (r) { return r.unit; } },
+        { judul: "Omzet", nilai: function (r) { return rupiah(r.omzet); } }
+    ], "rank-1");
+
+    muatLaporan("merek", "rptMerek", [
+        { judul: "#",     nilai: function (r, i) { return i + 1; } },
+        { judul: "Merek", nilai: function (r) { return r.brand; } },
+        { judul: "Unit",  nilai: function (r) { return r.unit; } },
+        { judul: "Omzet", nilai: function (r) { return rupiah(r.omzet); } }
+    ], "rank-1");
+
+    muatLaporan("marketing", "rptMarketing", [
+        { judul: "#",        nilai: function (r, i) { return i + 1; } },
+        { judul: "Marketing", nilai: function (r) { return r.nama; } },
+        { judul: "Unit",     nilai: function (r) { return r.unit; } },
+        { judul: "Omzet",    nilai: function (r) { return rupiah(r.omzet); } }
+    ], "rank-1");
+
+    muatLaporan("reward", "rptReward", [
+        { judul: "Peringkat", nilai: function (r) { return r.peringkat; } },
+        { judul: "Marketing", nilai: function (r) { return r.nama; } },
+        { judul: "Unit",      nilai: function (r) { return r.unit; } },
+        { judul: "Presensi",  nilai: function (r) { return r.persen_hadir + "%"; } },
+        { judul: "Rating",    nilai: function (r) { return r.rating === null ? "-" : r.rating; } },
+        { judul: "Skor",      nilai: function (r) { return r.skor_total; } }
+    ], "rank-1");
+}
+
+muatSemuaLaporan();
+
+    async function muatPengajuan() {
+        try {
+            const response = await fetch("api/admin-submissions.php", { cache: "no-store" });
+
+            if (response.status === 401) { window.location.href = "login.html"; return; }
+            if (response.status === 403) { setMessage("Akses ditolak. Halaman ini hanya untuk admin."); return; }
+
+            const hasil = await response.json();
+            if (!hasil.success) throw new Error(hasil.message);
+            renderRows(hasil.data);
+        } catch (error) {
+            console.error(error);
+            setMessage("Gagal memuat data: " + error.message);
+        }
+    }
+
+    // Tombol Terima / Tolak
+    document.getElementById("submissionBody").addEventListener("click", async function (event) {
+        const tombol = event.target.closest("button[data-id]");
+        if (!tombol) return;
+
+        const status = tombol.dataset.status;
+        const aksiText = status === "diterima" ? "menerima" : "menolak";
+        if (!confirm("Yakin ingin " + aksiText + " pengajuan ini?")) return;
+
+        const data = new FormData();
+        data.append("id", tombol.dataset.id);
+        data.append("status", status);
+
+        // Saat menerima, admin harus melengkapi informasi yang belum diminta di formulir penjual.
+        if (status === "diterima") {
+            const hargaInput = prompt("Masukkan harga jual mobil dalam rupiah (angka saja). Contoh: 185000000");
+            if (hargaInput === null) return;
+            const harga = hargaInput.replace(/[^0-9]/g, "");
+            if (!harga || Number(harga) <= 0) {
+                alert("Harga tidak valid. Pengajuan belum diproses.");
+                return;
+            }
+
+            const lokasi = prompt("Masukkan lokasi mobil. Contoh: Tangerang Selatan");
+            if (lokasi === null) return;
+            if (!lokasi.trim()) {
+                alert("Lokasi wajib diisi. Pengajuan belum diproses.");
+                return;
+            }
+
+            const tahunBaru = prompt("Masukkan tahun mobil (4 angka, misalnya 2021). Jika tahun pada pengajuan sudah benar, masukkan tahun yang sama.");
+            if (tahunBaru === null) return;
+            if (!/^[0-9]{4}$/.test(tahunBaru.trim()) || Number(tahunBaru.trim()) < 1950 || Number(tahunBaru.trim()) > new Date().getFullYear() + 1) {
+                alert("Tahun harus diisi dengan format 4 angka, misalnya 2021.");
+                return;
+            }
+
+            const deskripsi = prompt("Deskripsi mobil (opsional). Kosongkan jika belum ada.") || "";
+            data.append("harga", harga);
+            data.append("lokasi", lokasi.trim());
+            data.append("tahun", tahunBaru.trim());
+            data.append("deskripsi", deskripsi.trim());
+        }
+
+        tombol.disabled = true;
+        try {
+            const response = await fetch("api/admin-update-submission.php", { method: "POST", body: data });
+            const hasil = await response.json();
+            if (!hasil.success) throw new Error(hasil.message);
+            alert(hasil.message);
+            await muatPengajuan();
+            if (status === "diterima") muatSemuaLaporan();
+        } catch (error) {
+            alert("Gagal: " + error.message);
+            tombol.disabled = false;
+        }
     });
+
+    async function muatPesanan() {
+        const body = document.getElementById("orderBody");
+        try {
+            const response = await fetch("api/admin-orders.php", { cache: "no-store" });
+            if (response.status === 401) { window.location.href = "login.html"; return; }
+            if (response.status === 403) { body.innerHTML = '<tr><td colspan="8" class="admin-msg">Akses ditolak.</td></tr>'; return; }
+            const result = await response.json();
+            if (!result.success) throw new Error(result.message || "Gagal memuat pengajuan.");
+            if (!result.data.length) {
+                body.innerHTML = '<tr><td colspan="8" class="admin-msg">Belum ada pengajuan pembelian.</td></tr>';
+                return;
+            }
+            body.innerHTML = result.data.map(function (r) {
+                const action = r.status === "menunggu"
+                    ? '<button class="btn-terima" data-order-id="' + esc(r.id) + '" data-status="dikonfirmasi">Konfirmasi</button>' +
+                      '<button class="btn-tolak" data-order-id="' + esc(r.id) + '" data-status="ditolak">Tolak</button>'
+                    : "-";
+                return "<tr>" +
+                    "<td>" + esc(r.created_at) + "</td>" +
+                    "<td>" + esc(r.buyer_name) + "</td>" +
+                    '<td><a class="wa-link" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waNumber(r.buyer_phone) + '">' + esc(r.buyer_phone) + "</a></td>" +
+                    "<td><strong>" + esc(r.brand) + "</strong><br>" + esc(r.model) + "</td>" +
+                    "<td>" + rupiah(r.car_price) + "</td>" +
+                    "<td>" + esc(r.buyer_note || "-") + "</td>" +
+                    '<td><span class="badge ' + esc(r.status) + '">' + esc(r.status) + "</span></td>" +
+                    '<td class="aksi">' + action + "</td></tr>";
+            }).join("");
+        } catch (error) {
+            body.innerHTML = '<tr><td colspan="8" class="admin-msg">' + esc(error.message) + '</td></tr>';
+        }
+    }
+
+    document.getElementById("orderBody").addEventListener("click", async function (event) {
+        const button = event.target.closest("button[data-order-id]");
+        if (!button) return;
+        const status = button.dataset.status;
+        const promptText = status === "dikonfirmasi"
+            ? "Konfirmasi pembelian ini? Mobil akan berubah menjadi TERJUAL dan transaksi masuk ke laporan."
+            : "Yakin ingin menolak pengajuan pembelian ini?";
+        if (!confirm(promptText)) return;
+
+        const data = new FormData();
+        data.append("id", button.dataset.orderId);
+        data.append("status", status);
+        button.disabled = true;
+        try {
+            const response = await fetch("api/admin-update-order.php", { method: "POST", body: data });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || "Aksi gagal.");
+            alert(result.message);
+            await muatPesanan();
+            if (status === "dikonfirmasi") muatSemuaLaporan();
+        } catch (error) {
+            alert(error.message);
+            button.disabled = false;
+        }
+    });
+
+    muatPengajuan();
+    muatPesanan();
     </script>
 </body>
 </html>

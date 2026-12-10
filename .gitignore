@@ -1,0 +1,11 @@
+# Rahasia konfigurasi server
+api/config.local.php
+.env
+.env.*
+!.env.example
+
+# File editor / sistem operasi
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

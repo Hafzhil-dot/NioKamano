@@ -176,7 +176,7 @@
                         
                         <div class="form-group">
                             <label>Model / Tipe Mobil</label>
-                            <input type="text" name="model" placeholder="Contoh: Avanza 1.5 G" required>
+                            <input type="text" name="model" placeholder="Contoh: Avanza 1.5 G" minlength="2" maxlength="150" required>
                         </div>
                     </div>
 
@@ -206,19 +206,19 @@
                     
                     <div class="form-group">
                         <label>Jarak Tempuh (Kilometer)</label>
-                        <input type="number" name="kilometer" placeholder="Contoh: 45000" required>
+                        <input type="number" name="kilometer" placeholder="Contoh: 45000" min="0" max="1000000" step="1" required>
                     </div>
 
                     <h2 class="form-title" style="margin-top: 40px;">Data Kontak</h2>
 
                     <div class="form-group">
                         <label>Nama Lengkap</label>
-                        <input type="text" name="nama" placeholder="Masukkan nama Anda" required>
+                        <input type="text" name="nama" placeholder="Masukkan nama Anda" minlength="2" maxlength="100" autocomplete="name" required>
                     </div>
 
                     <div class="form-group">
                         <label>Nomor WhatsApp / Telepon</label>
-                        <input type="tel" name="telepon" placeholder="Contoh: 081234567890" required>
+                        <input type="tel" name="telepon" placeholder="Contoh: 081234567890" inputmode="tel" autocomplete="tel" maxlength="20" required>
                     </div>
 
                     <div id="formMessage" role="status" aria-live="polite" style="margin-bottom:12px;font-weight:600;"></div>
@@ -283,13 +283,43 @@
         <script src="script.js"></script>
 
     <script>
- document.getElementById("sellForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-  const message = document.getElementById("formMessage");
-  if (message) { message.style.color = "#8a5a00"; message.textContent = "Terima kasih. Formulir ini hanya contoh tampilan; data belum dikirim atau disimpan karena versi GitHub Pages tidak memakai backend."; }
-  alert("Terima kasih. Formulir ini hanya contoh tampilan; data belum dikirim atau disimpan karena versi GitHub Pages tidak memakai backend.");
- });
- </script>
+    document.getElementById("sellForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const pesan = document.getElementById("formMessage");
+        const tombol = form.querySelector(".btn-submit");
+
+        tombol.disabled = true;
+        tombol.textContent = "Mengirim...";
+        pesan.textContent = "";
+
+        try {
+            const response = await fetch("api/submit-sell.php", {
+                method: "POST",
+                body: new FormData(form)
+            });
+            const hasil = await response.json();
+
+            pesan.style.color = hasil.success ? "#1b7f3b" : "#b00020";
+            pesan.textContent = hasil.message;
+
+            if (hasil.success) {
+                form.reset();
+                setTimeout(function () {
+                    window.location.href = "mobil.html";
+                }, 1500);
+            }
+        } catch (error) {
+            console.error(error);
+            pesan.style.color = "#b00020";
+            pesan.textContent = "Tidak dapat menghubungi server. Periksa koneksi dan pastikan Apache/MySQL aktif.";
+        } finally {
+            tombol.disabled = false;
+            tombol.textContent = "Kirim Data Kendaraan";
+        }
+    });
+    </script>
 
 </body>
 </html>

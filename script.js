@@ -1,32 +1,290 @@
-/* NioKamano AUTOMOTIVE - versi statis GitHub Pages */
-const NIOKAMANO_CARS = [
-  {id:'avanza',brand:'Toyota',model:'Avanza 1.5 G',price:220000000,year:2022,mileage:45000,transmission:'Automatic',image:'Picture/ToyotaAvanza1.5G.jpg',status:'Tersedia'},
-  {id:'brio',brand:'Honda',model:'Brio Satya E',price:175000000,year:2023,mileage:30000,transmission:'Manual',image:'Picture/HondaBrioSatyaE.jpg',status:'Tersedia'},
-  {id:'xpander',brand:'Mitsubishi',model:'Xpander',price:245000000,year:2022,mileage:40000,transmission:'Automatic',image:'Picture/MitsubishiXpander.jpg',status:'Tersedia'},
-  {id:'hrv',brand:'Honda',model:'HR-V SE',price:295000000,year:2022,mileage:35000,transmission:'CVT',image:'Picture/HondaHR-vSE.jpg',status:'Tersedia'},
-  {id:'fortuner',brand:'Toyota',model:'Fortuner 2.4',price:420000000,year:2021,mileage:52000,transmission:'Automatic',image:'Picture/ToyotaFortuner2.4.jpg',status:'Tersedia'},
-  {id:'xl7',brand:'Suzuki',model:'XL7 Alpha',price:215000000,year:2022,mileage:38000,transmission:'Automatic',image:'Picture/SuzukiXL7Alpha.jpg',status:'Tersedia'},
-  {id:'terios',brand:'Daihatsu',model:'Terios R',price:195000000,year:2021,mileage:48000,transmission:'Manual',image:'Picture/DaihatsuTeriosR.jpg',status:'Tersedia'},
-  {id:'civic',brand:'Honda',model:'Civic Turbo',price:380000000,year:2021,mileage:32000,transmission:'CVT',image:'Picture/HondaCivicTurbo.jpg',status:'Tersedia'}
-];
-function formatRupiah(value){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(value||0)}
-function toggleMenu(){
- const menu=document.querySelector('.nav-menu'); const button=document.querySelector('.mobile-menu-btn');
- if(!menu||!button)return; const open=menu.classList.toggle('mobile-active');
- button.setAttribute('aria-expanded',String(open));
- const icon=button.querySelector('i'); if(icon){icon.classList.toggle('fa-bars',!open);icon.classList.toggle('fa-xmark',open)}
+/* =========================================
+   SEARCH DARI HOMEPAGE (index.html)
+========================================= */
+
+function searchFromHome() {
+    // Menangkap elemen input dari hero search
+    const input = document.getElementById("heroSearch");
+
+    // Pastikan elemen ada di halaman ini
+    if (!input) {
+        return;
+    }
+
+    // Mengambil nilai teks yang diketik pengguna
+    const keyword = input.value.trim();
+
+    // Validasi jika input kosong
+    if (keyword === "") {
+        alert("Silakan masukkan merek atau model mobil.");
+        input.focus();
+        return;
+    }
+
+    // Melempar pengguna ke halaman mobil.html beserta parameter search di URL
+    window.location.href = "mobil.html?search=" + encodeURIComponent(keyword) + "#katalog";
 }
-function searchFromHome(){const input=document.getElementById('heroSearch');if(!input)return;const q=input.value.trim();if(!q){alert('Silakan masukkan merek atau model mobil.');input.focus();return}location.href='mobil.html?search='+encodeURIComponent(q)+'#katalog'}
-function searchBrand(brand){location.href='mobil.html?brand='+encodeURIComponent(brand)+'#katalog'}
-function renderFeaturedCars(){
- const target=document.getElementById('featuredCars');if(!target)return;
- target.innerHTML=NIOKAMANO_CARS.slice(0,4).map(car=>`<article class="car-card"><div class="car-image"><img src="${car.image}" alt="${car.brand} ${car.model}" loading="lazy"><span class="car-badge">${car.status}</span></div><div class="car-info"><span class="car-brand">${car.brand}</span><h3>${car.brand} ${car.model}</h3><div class="car-specs"><span><i class="fa-regular fa-calendar"></i> ${car.year}</span><span><i class="fa-solid fa-gauge"></i> ${car.mileage.toLocaleString('id-ID')} km</span><span><i class="fa-solid fa-gears"></i> ${car.transmission}</span></div><div class="car-price"><div><small>Harga</small><strong>${formatRupiah(car.price)}</strong></div><a class="detail-button" href="detail-mobil.html?id=${car.id}">Detail</a></div></div></article>`).join('');
+
+/* =========================================
+   SEARCH BERDASARKAN MEREK (QUICK SEARCH)
+========================================= */
+
+function searchBrand(brand) {
+    window.location.href = "mobil.html?brand=" + encodeURIComponent(brand) + "#katalog";
 }
-document.addEventListener('DOMContentLoaded',()=>{
- renderFeaturedCars();
- const menu=document.querySelector('.nav-menu'),button=document.querySelector('.mobile-menu-btn');
- if(menu&&button)menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('mobile-active');button.setAttribute('aria-expanded','false')}));
- const search=document.getElementById('heroSearch');if(search)search.addEventListener('keydown',e=>{if(e.key==='Enter')searchFromHome()});
- // Auth hanya simulasi tampilan pada versi GitHub Pages.
- const authLink=document.getElementById('authLink');if(authLink){authLink.addEventListener('click',e=>{if(authLink.dataset.demo==='true'){e.preventDefault();alert('Versi demo GitHub Pages tidak menggunakan sistem akun/database.')}})}
+
+/* =========================================
+   MOBILE MENU TOGGLE
+========================================= */
+
+function toggleMenu() {
+    const menu = document.querySelector(".nav-menu");
+    const button = document.querySelector(".mobile-menu-btn");
+
+    if (!menu || !button) return;
+
+    const isOpen = menu.classList.toggle("mobile-active");
+    button.setAttribute("aria-expanded", String(isOpen));
+    button.setAttribute("aria-label", isOpen ? "Tutup menu navigasi" : "Buka menu navigasi");
+
+    const icon = button.querySelector("i");
+    if (icon) {
+        icon.classList.toggle("fa-bars", !isOpen);
+        icon.classList.toggle("fa-xmark", isOpen);
+    }
+}
+
+// Tutup menu setelah pengguna memilih salah satu tautan.
+document.addEventListener("DOMContentLoaded", function () {
+    const menu = document.querySelector(".nav-menu");
+    const button = document.querySelector(".mobile-menu-btn");
+
+    if (!menu || !button) return;
+
+    menu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            menu.classList.remove("mobile-active");
+            button.setAttribute("aria-expanded", "false");
+            button.setAttribute("aria-label", "Buka menu navigasi");
+
+            const icon = button.querySelector("i");
+            if (icon) {
+                icon.classList.remove("fa-xmark");
+                icon.classList.add("fa-bars");
+            }
+        });
+    });
+});
+
+/* =========================================
+   EVENT LISTENER: ENTER UNTUK SEARCH
+========================================= */
+
+const heroSearch = document.getElementById("heroSearch");
+
+if (heroSearch) {
+    heroSearch.addEventListener("keydown", function(event) {
+        // Mengeksekusi pencarian jika tombol Enter ditekan
+        if (event.key === "Enter") {
+            searchFromHome();
+        }
+    });
+}
+
+
+/* =========================================
+   MENAMPILKAN MOBIL DARI DATABASE MYSQL
+========================================= */
+
+// API berada di folder "api" dalam proyek ini.
+const CARS_API_URL = "api/get-cars.php";
+
+function formatHargaMobil(value) {
+    const harga = Number(value);
+
+    if (!Number.isFinite(harga)) {
+        return "Hubungi kami";
+    }
+
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(harga);
+}
+
+function buatUrlGambarMobil(pathGambar) {
+    if (!pathGambar) return "";
+
+    // Database dapat menyimpan path dengan backslash, misalnya Picture\\mobil.jpg.
+    const path = String(pathGambar).replace(/\\/g, "/").replace(/^\/+/, "");
+
+    // URL gambar absolut dari server lain tetap didukung.
+    if (/^https?:\/\//i.test(path)) return path;
+
+    return new URL(path, document.baseURI).href;
+}
+
+function buatElemenSpesifikasi(iconClass, teks) {
+    const item = document.createElement("span");
+    const icon = document.createElement("i");
+
+    icon.className = iconClass;
+    item.append(icon, document.createTextNode(" " + teks));
+
+    return item;
+}
+
+function buatCardMobil(mobil) {
+    const card = document.createElement("article");
+    card.className = "car-card";
+
+    // Foto mobil dan label status.
+    const areaGambar = document.createElement("div");
+    areaGambar.className = "car-image";
+
+    const gambar = document.createElement("img");
+    gambar.alt = [mobil.brand, mobil.model].filter(Boolean).join(" ");
+    gambar.loading = "lazy";
+
+    const urlGambar = buatUrlGambarMobil(mobil.image);
+    if (urlGambar) {
+        gambar.src = urlGambar;
+        gambar.onerror = function () {
+            // Sembunyikan gambar yang tidak ditemukan agar card tetap rapi.
+            this.style.display = "none";
+        };
+    } else {
+        gambar.style.display = "none";
+    }
+
+    const badge = document.createElement("span");
+    badge.className = "car-badge";
+    badge.textContent = mobil.status || "Tersedia";
+
+    areaGambar.append(gambar, badge);
+
+    // Informasi mobil.
+    const info = document.createElement("div");
+    info.className = "car-info";
+
+    const merek = document.createElement("span");
+    merek.className = "car-brand";
+    merek.textContent = mobil.brand || "-";
+
+    const nama = document.createElement("h3");
+    nama.textContent = mobil.model || mobil.brand || "Mobil";
+
+    const spesifikasi = document.createElement("div");
+    spesifikasi.className = "car-specs";
+    spesifikasi.append(
+        buatElemenSpesifikasi("fa-regular fa-calendar", mobil.year || "-"),
+        buatElemenSpesifikasi(
+            "fa-solid fa-gauge",
+            `${Number(mobil.mileage || 0).toLocaleString("id-ID")} km`
+        ),
+        buatElemenSpesifikasi("fa-solid fa-gears", mobil.transmission || "-")
+    );
+
+    const areaHarga = document.createElement("div");
+    areaHarga.className = "car-price";
+
+    const detailHarga = document.createElement("div");
+    const labelHarga = document.createElement("small");
+    labelHarga.textContent = "Harga";
+    const harga = document.createElement("strong");
+    harga.textContent = formatHargaMobil(mobil.price);
+    detailHarga.append(labelHarga, harga);
+
+    const tombolDetail = document.createElement("a");
+    tombolDetail.className = "detail-button";
+    tombolDetail.href =
+        "detail-mobil.html?id=" + encodeURIComponent(mobil.slug || mobil.id);
+    tombolDetail.textContent = "Detail";
+
+    areaHarga.append(detailHarga, tombolDetail);
+    info.append(merek, nama, spesifikasi, areaHarga);
+    card.append(areaGambar, info);
+
+    return card;
+}
+
+async function muatMobilPilihan() {
+    const daftarMobil = document.getElementById("featuredCars");
+    if (!daftarMobil) return;
+
+    try {
+        const response = await fetch(CARS_API_URL, {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const hasil = await response.json();
+
+        if (!hasil.success || !Array.isArray(hasil.data)) {
+            throw new Error(hasil.message || "Format respons API tidak sesuai.");
+        }
+
+        // Tampilkan mobil berstatus tersedia. Jika status tidak dikirim API,
+        // data tetap ditampilkan.
+        const mobilTersedia = hasil.data.filter(function (mobil) {
+            return !mobil.status ||
+                String(mobil.status).toLowerCase() === "tersedia";
+        });
+
+        daftarMobil.replaceChildren();
+
+        if (mobilTersedia.length === 0) {
+            daftarMobil.textContent = "Belum ada mobil yang tersedia.";
+            return;
+        }
+
+        mobilTersedia.forEach(function (mobil) {
+            daftarMobil.appendChild(buatCardMobil(mobil));
+        });
+    } catch (error) {
+        console.error("Gagal memuat data mobil dari API:", error);
+        daftarMobil.textContent =
+            "Data mobil belum dapat dimuat. Pastikan Apache/MySQL aktif dan API dapat diakses.";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", muatMobilPilihan);
+
+/* =========================================
+   STATUS LOGIN DI NAVBAR
+========================================= */
+document.addEventListener("DOMContentLoaded", async function () {
+    const authLink = document.getElementById("authLink");
+    if (!authLink) return;
+
+    try {
+        const response = await fetch("api/me.php", { cache: "no-store" });
+        const hasil = await response.json();
+        if (!hasil.loggedIn) return;
+
+        authLink.textContent = "Keluar (" + hasil.user.nama.split(" ")[0] + ")";
+        if (hasil.user.role === "admin") {
+            const menu = document.querySelector(".nav-menu");
+            if (menu && !menu.querySelector('a[href="admin.html"]')) {
+                const tautan = document.createElement("a");
+                tautan.href = "admin.html";
+                tautan.textContent = "Dashboard";
+                menu.appendChild(tautan);
+            }
+        }
+        authLink.href = "#";
+        authLink.addEventListener("click", async function (event) {
+            event.preventDefault();
+            await fetch("api/logout.php", { method: "POST" });
+            window.location.href = "index.html";
+        });
+    } catch (error) {
+        console.error(error);
+    }
 });
