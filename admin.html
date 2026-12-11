@@ -36,6 +36,7 @@
         .report-card th { background: #f0f0f0; }
         .rank-1 td { background: #fff8e1; font-weight: 700; }
     </style>
+    <script src="static-api.js"></script>
 </head>
 <body>
 
@@ -190,8 +191,13 @@ async function muatLaporan(jenis, targetId, kolom, kelasBaris) {
     const target = document.getElementById(targetId);
     try {
         const response = await fetch("api/admin-reports.php?jenis=" + jenis, { cache: "no-store" });
+        const contentType = response.headers.get("content-type") || "";
+        if (!response.ok) throw new Error("API laporan tidak dapat diakses (HTTP " + response.status + ").");
+        if (!contentType.includes("application/json")) {
+            throw new Error("Server tidak mengirim JSON. Periksa alamat API dan konfigurasi hosting.");
+        }
         const hasil = await response.json();
-        if (!hasil.success) throw new Error(hasil.message);
+        if (!hasil.success) throw new Error(hasil.message || "Gagal mengambil laporan.");
         target.innerHTML = tabel(kolom, hasil.data, kelasBaris);
     } catch (error) {
         console.error(error);

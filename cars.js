@@ -61,11 +61,27 @@ function canonical(value, allowed) {
     return hit || String(value).trim();
 }
 
-function normalizeImage(path) {
-    const p = String(path || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
-    if (!p) return "Picture/sampulBackground.png";
-    if (/^https?:\/\//i.test(p) || p.includes("/")) return p;
-    return "Picture/" + p;
+// Foto mobil disimpan sebagai aset statis frontend di folder Picture/.
+// Dengan demikian, gambar tidak perlu diunggah atau diambil dari backend/database.
+// Pemetaan berdasarkan nama/model agar tetap muncul walaupun kolom image di DB kosong.
+const FRONTEND_CAR_IMAGES = [
+    { keys: ["avanza"], file: "ToyotaAvanza1.5G.jpg" },
+    { keys: ["fortuner"], file: "ToyotaFortuner2.4.jpg" },
+    { keys: ["brio"], file: "HondaBrioSatyaE.jpg" },
+    { keys: ["civic"], file: "HondaCivicTurbo.jpg" },
+    { keys: ["hr-v", "hrv"], file: "HondaHR-vSE.jpg" },
+    { keys: ["xpander"], file: "MitsubishiXpander.jpg" },
+    { keys: ["xl7"], file: "SuzukiXL7Alpha.jpg" },
+    { keys: ["terios"], file: "DaihatsuTeriosR.jpg" }
+];
+
+function normalizeImage(path, carName = "") {
+    const name = String(carName || "").toLowerCase();
+    const matched = FRONTEND_CAR_IMAGES.find(item => item.keys.some(key => name.includes(key)));
+    if (matched) return "Picture/" + matched.file;
+
+    // Bila model tidak dikenal, gunakan gambar sampul lokal sebagai fallback.
+    return "Picture/sampulBackground.png";
 }
 
 function normalizeCar(row) {
@@ -90,7 +106,7 @@ function normalizeCar(row) {
         priceText: formatPrice(juta),
         year: pick(row, CAR_COLUMNS.year, "-"),
         kmText: formatKm(pick(row, CAR_COLUMNS.km, "")),
-        image: normalizeImage(pick(row, CAR_COLUMNS.image)),
+        image: normalizeImage(pick(row, CAR_COLUMNS.image), name),
         location: pick(row, CAR_COLUMNS.location, "Lokasi belum dicantumkan"),
         description: String(pick(row, CAR_COLUMNS.description, "Informasi kendaraan belum tersedia.")),
         status: String(pick(row, CAR_COLUMNS.status, "tersedia")).toLowerCase()
