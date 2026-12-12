@@ -630,28 +630,5 @@
         };
         return Promise.resolve(routes[match[1]](ctx));
     };
-
-    /* ---------------------------------------------------------
-       SPANDUK "MODE DEMO"
-    --------------------------------------------------------- */
-    document.addEventListener("DOMContentLoaded", function () {
-        if (!document.body) return;
-        var bar = document.createElement("div");
-        bar.setAttribute("role", "note");
-        bar.style.cssText = "background:#fff3cd;color:#664d03;border-bottom:1px solid #ffecb5;" +
-            "padding:8px 14px;font:600 13px/1.4 system-ui,Arial,sans-serif;text-align:center;";
-        bar.appendChild(document.createTextNode(
-            "MODE DEMO: data tersimpan di browser Anda (bukan server). Akun: admin-demo@niokamano.test / AdminDemo2026! dan demo@niokamano.test / NioDemo2026!  "));
-        var reset = document.createElement("a");
-        reset.href = "#";
-        reset.textContent = "Reset data demo";
-        reset.style.cssText = "color:#664d03;text-decoration:underline;margin-left:6px;";
-        reset.addEventListener("click", function (e) {
-            e.preventDefault();
-            storeDel(STATE_KEY); storeDel(SESSION_KEY);
-            location.reload();
-        });
-        bar.appendChild(reset);
-        document.body.insertBefore(bar, document.body.firstChild);
-    });
+   
 })();
